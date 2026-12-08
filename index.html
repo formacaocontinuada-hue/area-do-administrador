@@ -276,6 +276,7 @@
           <button class="aba" type="button" role="tab" data-tela="caixa" aria-selected="true">Caixa de entrada<span class="conta" id="contaCaixa" hidden></span></button>
           <button class="aba" type="button" role="tab" data-tela="geral" aria-selected="false">Visão geral e fila</button>
           <button class="aba" type="button" role="tab" data-tela="evento" aria-selected="false">Gerar evento</button>
+          <button class="aba" type="button" role="tab" data-tela="complemento" id="compAbrir" aria-selected="false">Certificado complementar</button>
           <button class="aba" type="button" role="tab" data-tela="pendentes" aria-selected="false">Não gerados</button>
           <button class="aba" type="button" role="tab" data-tela="emitidos" aria-selected="false">Emitidos e reemissão</button>
           <button class="aba" type="button" role="tab" data-tela="pedidos" aria-selected="false">Histórico de pedidos<span class="conta" id="contaPedidos" hidden></span></button>
@@ -466,6 +467,31 @@
         </div>
 
         <!-- ============ 2. NÃO GERADOS ============ -->
+        <div data-painel="complemento" hidden style="display:grid;gap:18px">
+          <section class="panel" aria-labelledby="compTitulo">
+            <div class="panel-heading"><div><p class="kicker">Emissão complementar</p>
+              <h2 id="compTitulo">Certificado de um evento já emitido</h2></div></div>
+            <p>Emita um certificado para quem participou e ficou sem o documento. Os dados do evento original e os outros certificados não mudam.</p>
+            <div class="alert" id="compMsg" role="status" aria-live="polite" hidden></div>
+            <div id="compDados" hidden>
+              <label class="field"><span>1. Evento</span><select id="compEvento"></select></label>
+              <p id="compEventoInfo"></p>
+              <form id="compBuscar" class="barra"><label class="field"><span>2. Buscar servidor na Base (nome e sobrenome)</span>
+                <input id="compTermo" required minlength="3" maxlength="80" type="search" autocomplete="off"></label>
+                <button class="button button-ghost" type="submit">Buscar</button></form>
+              <label class="field"><span>Servidor</span><select id="compPessoa" disabled></select></label>
+              <div class="acoes"><button class="button button-ghost" id="compConferir" type="button" disabled>Conferir</button></div>
+              <div id="compRevisao" hidden>
+                <p id="compResumo"></p>
+                <label class="field"><span>3. Referência da presença e motivo da inclusão</span>
+                  <textarea id="compMotivo" maxlength="240" rows="2" placeholder="Ex.: lista assinada da tarde, página 2"></textarea></label>
+                <label><input id="compPresenca" type="checkbox"> Conferi a presença na fonte oficial.</label>
+                <div class="acoes"><button id="compEmitir" class="button button-primary" type="button" disabled>Emitir este certificado</button></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
         <div data-painel="pendentes" hidden style="display:grid;gap:18px">
           <section class="panel" aria-labelledby="tituloPend">
             <div class="panel-heading">
@@ -2449,5 +2475,6 @@ if (!API || !SESSAO) mostrarEntrada();
 else if (!SESSAO.quem) { carregando(true, 'Abrindo…'); porta({ acao: 'entrada.equipe', token: SESSAO.token }).then(r => escolherQuem(r.equipe)).catch(e => { aviso(msgErro(e)); mostrarEntrada(); }).finally(() => carregando(false)); }
 else abrirArea();
 </script>
+<script src="js/certificado-complementar.js"></script>
 </body>
 </html>

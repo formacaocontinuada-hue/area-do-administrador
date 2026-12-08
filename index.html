@@ -582,7 +582,7 @@
               <label class="field"><span>Motivo</span><input id="intMotivo" type="text" maxlength="300" autocomplete="off"></label>
             </div>
             <div class="barra">
-              <label class="field"><span>Para confirmar, digite o nome da aba: <b id="intNomeAba"></b></span><input id="intConfirma" type="text" maxlength="80" autocomplete="off"></label>
+              <label class="field"><span>Para confirmar, digite o código da aba: <b id="intNomeAba"></b></span><input id="intConfirma" type="text" maxlength="80" autocomplete="off"></label>
               <div class="acoes"><button class="button button-primary" type="button" id="btnInteira">Reemitir todos</button></div>
             </div>
             <div id="intProgresso" hidden>
@@ -1041,6 +1041,11 @@ let alvoBase = null, alvoNao = null, alvoRe = null, alvoResp = null;
 let CAIXA = null, cxFiltro = 'tudo', FICHA = null, alvoSol = null;
 
 /* ---------- utilidades ---------- */
+// O rótulo é de exibição. O valor das opções continua sendo o ID exato da aba.
+function nomeFormacaoNaTela(aba, nome){
+  return [aba, nome].some(x => String(x || '').trim().toUpperCase() === 'CERT_SEMALFA_2026')
+    ? 'Seminário AlfabetizaMT' : (nome || aba || '');
+}
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function semAcento(s){ return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
 function carregando(on, t){ $('carregandoTxt').textContent = t || 'Carregando…'; $('carregando').classList.toggle('mostra', on); }
@@ -1150,8 +1155,8 @@ function itensCaixa(){
     (e.resposta ? '<div class="desc">Resposta: ' + esc(e.resposta) + '</div>' : '') + '</div>' +
     '<div class="lado">' + pill(SIT_SOL[e.situacao] || [e.situacaoNome, 'pill-info']) +
     '<div class="acoes-linha"><button class="button button-primary" type="button" data-sol="' + esc(e.id) + '">Abrir</button></div></div>' }));
-  CAIXA.naoGerados.forEach(f => itens.push({ k: 'pendente', id: f.aba, busca: f.nome, html:
-    '<div><span class="cx-tag">Não gerados</span><strong>' + esc(f.nome) + '</strong><small>' + f.pendentes + ' pessoa(s) sem certificado por falta de identificação</small></div>' +
+  CAIXA.naoGerados.forEach(f => itens.push({ k: 'pendente', id: f.aba, busca: nomeFormacaoNaTela(f.aba, f.nome), html:
+    '<div><span class="cx-tag">Não gerados</span><strong>' + esc(nomeFormacaoNaTela(f.aba, f.nome)) + '</strong><small>' + f.pendentes + ' pessoa(s) sem certificado por falta de identificação</small></div>' +
     '<div class="lado"><div class="acoes-linha"><button class="button button-ghost" type="button" data-pendaba="' + esc(f.aba) + '">Resolver</button></div></div>' }));
   const SIT_EVF = { PROVA: ['Prova gerada', 'pill-waiting'], CRIADO_SEM_PROVA: ['Criado, sem prova', 'pill-waiting'], LIBERADO: ['Liberado', 'pill-ok'],
     DESCARTADO: ['Descartado', 'pill-muted'], LANCADO_ETAPA1: ['Lançado na Etapa I', 'pill-info'] };
@@ -1601,7 +1606,7 @@ function desenharGeral(g){
     (g.temVigia ? '' : ' · vigia não instalado') + ' · atualizado às ' + g.agora.slice(-5);
   $('listaFormacoes').innerHTML = g.formacoes.map(f => {
     const st = STATUS_FILA[f.status] || [f.status, 'pill-info'];
-    return '<li><div><strong>' + esc(f.nome) + '</strong><small>' + esc(f.aba) + '</small>' +
+    return '<li><div><strong>' + esc(nomeFormacaoNaTela(f.aba, f.nome)) + '</strong><small>' + esc(f.aba) + '</small>' +
       '<div class="numeros"><span><b>' + n(f.emitidos) + '</b> emitidos</span><span><b>' + n(f.faltam) + '</b> na fila</span>' +
       '<span><b>' + n(f.pendentes) + '</b> não gerados</span>' + (f.pedidos ? '<span><b>' + f.pedidos + '</b> pedido(s)</span>' : '') + '</div>' +
       (f.mensagem && (f.status === 'ERRO' || f.status === 'BLOQUEADO') ? '<div class="detalhe">' + esc(f.mensagem) + '</div>' : '') +
@@ -1641,7 +1646,7 @@ function desenharAtalhos(links){
 /* ================= 2. NÃO GERADOS ================= */
 function abrirPendentes(aba){
   PEND = null; $('listaPend').innerHTML = ''; $('pendVazio').hidden = true; $('painelNaoEmitir').hidden = true; alerta('pendStatus', '');
-  $('tituloPend').textContent = (INI.formacoes.find(f => f.aba === aba) || {}).nome || aba;
+  $('tituloPend').textContent = nomeFormacaoNaTela(aba, (INI.formacoes.find(f => f.aba === aba) || {}).nome);
   return chamar('ADM_naoGerados', aba, 'Conferindo a formação…').then(r => {
     if ($('pendAba').value !== aba) return;
     PEND = r;
@@ -1868,7 +1873,7 @@ $('btnLoteAplicar').addEventListener('click', () => {
 $('intAba').addEventListener('change', () => { $('intNomeAba').textContent = $('intAba').value; });
 $('btnInteira').addEventListener('click', () => {
   const req = { aba: $('intAba').value, motivo: $('intMotivo').value.trim(), confirmacao: $('intConfirma').value.trim() };
-  if (req.confirmacao !== req.aba) return aviso('Digite exatamente o nome da aba para confirmar.');
+  if (req.confirmacao !== req.aba) return aviso('Digite exatamente o código da aba para confirmar.');
   const btn = $('btnInteira'); btn.disabled = true;
   $('intProgresso').hidden = false;
   let feitos = 0;
@@ -2460,7 +2465,7 @@ function abrirArea(){
     INI = r;
     $('usuarioPerfil').textContent = SESSAO.quem ? SESSAO.quem.nome : 'Administração';
     $('usuarioConta').textContent = SESSAO.conta || ''; $('usuario').hidden = false;
-    const opcoes = r.formacoes.map(f => '<option value="' + esc(f.aba) + '">' + esc(f.nome) + '</option>').join('');
+    const opcoes = r.formacoes.map(f => '<option value="' + esc(f.aba) + '">' + esc(nomeFormacaoNaTela(f.aba, f.nome)) + '</option>').join('');
     $('pendAba').innerHTML = opcoes; $('intAba').innerHTML = opcoes; $('loteAba').innerHTML = opcoes; $('intNomeAba').textContent = $('intAba').value;
     desenharAtalhos(r.links || {});
     $('area').hidden = false;

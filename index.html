@@ -281,6 +281,7 @@
           <button class="aba" type="button" role="tab" data-tela="emitidos" aria-selected="false">Emitidos e reemissão</button>
           <button class="aba" type="button" role="tab" data-tela="pedidos" aria-selected="false">Histórico de pedidos<span class="conta" id="contaPedidos" hidden></span></button>
           <button class="aba" type="button" role="tab" data-tela="equipes" aria-selected="false">Equipes</button>
+          <button class="aba" type="button" role="tab" id="qadAba" data-tela="quadroadmin" aria-controls="qadPainel" aria-selected="false">Quadro de servidores</button>
           <button class="aba" type="button" role="tab" data-tela="atividade" aria-selected="false">Atividade</button>
           <button class="aba" type="button" role="tab" data-tela="relescola" aria-selected="false">Relatório da escola</button>
           <button class="aba" type="button" role="tab" data-tela="atelie" aria-selected="false">Ateliê dos Colegas</button>
@@ -737,6 +738,48 @@
       </div>
 
       <!-- ============ 5. EQUIPES ============ -->
+      <div id="qadPainel" data-painel="quadroadmin" hidden>
+        <section class="panel" aria-labelledby="qadTitulo">
+          <div class="panel-heading"><div><p class="kicker">Gestão de atuação escolar</p><h2 id="qadTitulo">Quadro de servidores</h2></div></div>
+          <p>Corrija a escola onde o servidor atua. Transferir encerra a atuação na escola de origem; adicionar uma escola mantém as atuações atuais. A lotação do RH e os certificados já emitidos não mudam.</p>
+          <form id="qadBusca" class="barra">
+            <label class="field"><span>Nome e sobrenome ou ID do servidor</span><input id="qadTermo" type="search" maxlength="100" autocomplete="off" placeholder="Ex.: nome e sobrenome"></label>
+            <div class="acoes"><button type="submit" class="button button-primary" id="qadBuscar">Buscar</button></div>
+          </form>
+          <p id="qadMsg" class="alert" role="status" aria-live="polite" hidden></p>
+          <div id="qadResultados" hidden>
+            <label class="field"><span>Servidor encontrado</span><select id="qadPessoa"></select></label>
+          </div>
+        </section>
+        <section id="qadFicha" class="panel" aria-labelledby="qadNome" hidden>
+          <div class="panel-heading"><div><p class="kicker">Ficha de atuação</p><h2 id="qadNome"></h2></div></div>
+          <h3>Onde atua hoje</h3>
+          <ul id="qadAtuacoes" class="lista"></ul>
+          <p id="qadSemAtuacao" class="lgpd" hidden>Sem atuação ativa no quadro.</p>
+          <form id="qadForm">
+            <div class="barra">
+              <label class="field"><span>O que fazer?</span><select id="qadModo"><option value="">Escolha…</option><option value="TRANSFERIR">Transferir para outra escola</option><option value="INCLUIR">Adicionar escola sem encerrar as atuais</option></select></label>
+              <label class="field" id="qadOrigemCampo" hidden><span>Atuação de origem a encerrar</span><select id="qadOrigem"></select></label>
+              <label class="field"><span>Escola de destino</span><select id="qadDestino"></select></label>
+            </div>
+            <div class="barra" id="qadCargoCampos">
+              <label class="field"><span>Cargo ou função no destino</span><select id="qadCargo"></select></label>
+              <label class="field"><span>Tipo de vínculo no destino</span><select id="qadVinculo"></select></label>
+            </div>
+            <p class="lgpd" id="qadDestinoAtivo" hidden>Já há atuação no destino. Em uma transferência, o cargo e o tipo de vínculo que já estão registrados lá serão mantidos.</p>
+            <label class="field"><span>Motivo da alteração (sem CPF ou informação pessoal sensível)</span><input id="qadMotivo" type="text" maxlength="220" autocomplete="off" placeholder="Ex.: correção da escola de atuação confirmada pela SEMEC"></label>
+            <div class="acoes"><button id="qadVer" type="submit" class="button button-ghost">Conferir alteração</button></div>
+          </form>
+          <div id="qadPrev" hidden>
+            <h3>Confira antes de gravar</h3>
+            <p id="qadResumo"></p>
+            <p id="qadResumoCargo" class="lgpd"></p>
+            <label class="marcar"><input id="qadConfirmo" type="checkbox"><span>Conferi as escolas e autorizo esta alteração no quadro.</span></label>
+            <div class="acoes"><button type="button" class="button button-primary" id="qadAplicar" disabled>Confirmar alteração</button></div>
+          </div>
+        </section>
+      </div>
+
       <div data-painel="equipes" hidden>
         <section class="panel" aria-labelledby="tituloEq">
           <div class="panel-heading">
@@ -1112,6 +1155,7 @@ function irPara(tela){
   if (tela === 'pendentes' && !PEND) abrirPendentes($('pendAba').value);
   if (tela === 'pedidos') carregarPedidos();
   if (tela === 'equipes' && !EQUIPES) carregarEquipes();
+  if (tela === 'quadroadmin') QAD_UI.abrir();
   if (tela === 'atividade') carregarAtividade();
   if (tela === 'relescola') RLE_UI.abrir();
   window.scrollTo(0, 0);
@@ -2473,6 +2517,125 @@ function abrirArea(){
     ajustarDestino();
   }).catch(e => estado('tangara-erro', 'Não foi possível abrir a Área do Administrador', msgErro(e), true));
 }
+
+/* Quadro administrativo: dados privados só na sessão já autenticada. */
+const QAD_UI = (function () {
+  const g = x => $('qad'+x);
+  let ficha=null,prev=null,ocupado=false,versao=0;
+  const msg=(t,tipo)=>alerta('qadMsg',t,tipo);
+  const opcoes=(el,label,list,id,nome)=>{
+    el.replaceChildren(new Option(label,''));
+    list.forEach(x=>el.add(new Option(nome(x),id(x))));
+  };
+  const limpaPrev=()=>{prev=null; g('Prev').hidden=true;g('Confirmo').checked=false;g('Aplicar').disabled=true;};
+  const escolaAtiva=()=>ficha && ficha.atuacoes.some(a=>a.escola===g('Destino').value);
+  const campos=['Modo','Origem','Destino','Cargo','Vinculo','Motivo'];
+  function botoes() {
+    ['Buscar','Pessoa',...campos,'Ver','Confirmo'].forEach(x=>g(x).disabled=ocupado);
+    if (!ficha) g('Ver').disabled=true;
+    g('Aplicar').disabled=ocupado||!prev||!g('Confirmo').checked;
+  }
+  function limpar() {
+    ficha=null; limpaPrev();g('Ficha').hidden=true;g('Resultados').hidden=true;
+    g('Termo').value=''; msg(''); botoes();
+  }
+  function modos() {
+    const transf=g('Modo').value==='TRANSFERIR';
+    g('OrigemCampo').hidden=!transf;
+    const atual=escolaAtiva();
+    g('CargoCampos').hidden=!!atual;
+    g('DestinoAtivo').hidden=!atual;
+    limpaPrev();
+  }
+  async function roda(fn,arg,frase,done) {
+    if (ocupado) return;
+    ocupado=true; const minha=versao; botoes();msg('');
+    try {
+      const r=await chamar(fn,arg,frase);
+      if(minha===versao) done(r);
+    } catch(e) {
+      if(minha===versao){
+        const m=msgErro(e);
+        msg(/Ação desconhecida|Função não instalada/.test(m) ?
+         'O Quadro ainda não foi ativado no Apps Script. Instale o 86 e atualize a versão do 83.' : m,'error');
+      }
+    } finally { ocupado=false;botoes(); }
+  }
+  function dados() {
+    return {idServidor:ficha.pessoa.id,modo:g('Modo').value,origem:g('Origem').value,
+      destino:g('Destino').value,cargo:g('Cargo').value,vinculo:g('Vinculo').value,motivo:g('Motivo').value.trim()};
+  }
+  function render(r) {
+    ficha=r; limpaPrev();
+    g('Nome').textContent=r.pessoa.nome + ' · ' + r.pessoa.id;
+    g('Atuacoes').replaceChildren();
+    r.atuacoes.forEach(a=>{
+      const li=document.createElement('li'); const item=document.createElement('div');
+      const titulo=document.createElement('strong');titulo.textContent=a.nomeEscola + (a.principal?' (principal)':'');
+      const info=document.createElement('small');info.textContent=[a.nomeCargo,a.nomeVinculo].filter(Boolean).join(' · ');
+      item.append(titulo,info);li.append(item);g('Atuacoes').append(li);
+    });
+    g('SemAtuacao').hidden=r.atuacoes.length>0;
+    opcoes(g('Origem'),'Escolha a atuação de origem',r.atuacoes,x=>x.id,x=>x.nomeEscola);
+    opcoes(g('Destino'),'Escolha a escola de destino',r.escolas,x=>x.id,x=>x.nome);
+    opcoes(g('Cargo'),'Escolha o cargo',r.cargos,x=>x.id,x=>x.nome);
+    opcoes(g('Vinculo'),'Escolha o vínculo',r.vinculos,x=>x.id,x=>x.nome);
+    g('Modo').value='';g('Motivo').value='';g('Ficha').hidden=false;modos();
+  }
+  function sugerir() {
+    if (!ficha || g('Modo').value!=='TRANSFERIR') return;
+    const a=ficha.atuacoes.find(x=>x.id===g('Origem').value);
+    if (a) {g('Cargo').value=a.cargo;g('Vinculo').value=a.vinculo;}
+  }
+  g('Busca').addEventListener('submit',e=>{
+    e.preventDefault();
+    if (ocupado) return;
+    const termo=g('Termo').value.trim();
+    if (!termo) return msg('Digite nome e sobrenome ou o ID.','error');
+    ficha=null;g('Ficha').hidden=true;g('Resultados').hidden=true;limpaPrev();
+    roda('ADM_quadroBuscar',{termo},'Buscando no cadastro…',r=>{
+      if (!r.pessoas.length) return msg('Nenhum servidor ativo encontrado.');
+      opcoes(g('Pessoa'),'Selecione a pessoa',r.pessoas,x=>x.id,x=>x.nome+' · '+x.id);
+      g('Resultados').hidden=false;
+      if(r.refine) msg('Há mais de 30 resultados. Digite mais um sobrenome para refinar.');
+      g('Pessoa').focus();
+    });
+  });
+  g('Pessoa').addEventListener('change',()=>{
+    ficha=null;g('Ficha').hidden=true;limpaPrev();
+    const idServidor=g('Pessoa').value;if (idServidor) roda('ADM_quadroFicha',{idServidor},'Abrindo a ficha…',render);
+  });
+  g('Modo').addEventListener('change',()=>{
+    if (ficha && g('Modo').value==='TRANSFERIR' && ficha.atuacoes.length===1) g('Origem').value=ficha.atuacoes[0].id;
+    sugerir(); modos();
+  });
+  g('Origem').addEventListener('change',()=>{sugerir();modos();});
+  g('Destino').addEventListener('change',modos);
+  ['Cargo','Vinculo','Motivo'].forEach(x=>g(x).addEventListener('input',limpaPrev));
+  g('Confirmo').addEventListener('change',botoes);
+  g('Form').addEventListener('submit',e=>{
+    e.preventDefault();if (!ficha || ocupado) return;limpaPrev();
+    const q=dados();
+    if (!q.modo||!q.destino||(q.modo==='TRANSFERIR'&&!q.origem)) return msg('Escolha a ação, a origem quando for transferência e a escola de destino.','error');
+    roda('ADM_quadroConferir',q,'Conferindo o quadro…',r=>{
+      prev=Object.assign({},q,{versao:r.versao});
+      g('Resumo').textContent=r.modo==='TRANSFERIR' ?
+       r.nome+' vai sair do quadro de '+r.origem+'. '+(r.destinoJaAtivo ? 'A atuação que já existe em '+r.destino+' será mantida.' : 'A atuação em '+r.destino+' será ativada.') :
+       r.nome+' vai entrar no quadro de '+r.destino+'. Nenhuma atuação atual será encerrada.';
+      g('ResumoCargo').textContent=[r.cargo,r.vinculo,r.principal?'Atuação principal no destino':''].filter(Boolean).join(' · ');
+      g('Prev').hidden=false;g('Confirmo').focus();
+    });
+  });
+  g('Aplicar').addEventListener('click',()=>{
+    if(ocupado||!prev||!g('Confirmo').checked) return;
+    const q=Object.assign({},prev,{confirmado:true});limpaPrev();
+    roda('ADM_quadroAplicar',q,'Gravando no quadro…',r=>{
+      ficha=null;g('Ficha').hidden=true;g('Pessoa').value='';
+      msg(r.mensagem+(r.protocolo?' Protocolo: '+r.protocolo:''),r.ok?'success':'error');
+    });
+  });
+  return {abrir(){versao++;limpar();}};
+})();
 
 SESSAO = lerLocal();
 if (SESSAO && !(SESSAO.ate > Date.now())) sairLocal();

@@ -6,16 +6,53 @@
   const evento = g('compEvento'), pessoa = g('compPessoa'), motivo = g('compMotivo'), pres = g('compPresenca');
   const conferir = g('compConferir'), emitir = g('compEmitir');
   const msg = (t, tipo) => alerta('compMsg', t, tipo);
+  const campos = document.createElement('fieldset');
+  campos.hidden = true;
+  campos.style.marginBlock = '0.75rem';
+  g('compResumo').after(campos);
+  const etapas = { I: 'Etapa I · Formação em Rede', II: 'Etapa II · Encontros por escola', III: 'Etapa III · Palestras e seminários' };
+  function opcoesEventos(lista) {
+    evento.replaceChildren(new Option('Selecione a etapa, escola ou evento', ''));
+    ['I', 'II', 'III', ''].forEach(etapa => {
+      const grupo = lista.filter(x => (etapas[x.etapa] ? x.etapa : '') === etapa);
+      if (!grupo.length) return;
+      const alvo = etapa ? document.createElement('optgroup') : evento;
+      if (etapa) { alvo.label = etapas[etapa]; evento.append(alvo); }
+      grupo.forEach(x => alvo.append(new Option([x.nome, x.data].filter(Boolean).join(' · '), x.aba)));
+    });
+  }
+  const marcas = () => Array.from(campos.querySelectorAll('input[type="checkbox"]'), x => x.checked ? '1' : '0').join('');
+  const temMarca = () => campos.hidden || marcas().includes('1');
+  const carga = v => v ? v + ' h' : '';
+  campos.addEventListener('change', botoes);
+  function mostrarEncontros(itens) {
+    campos.replaceChildren();
+    campos.hidden = !itens.length;
+    if (!itens.length) return;
+    const legend = document.createElement('legend');
+    legend.textContent = 'Encontros com presença comprovada';
+    campos.append(legend);
+    itens.forEach(x => {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.disabled = x.vazio || !(Number(x.horas) > 0);
+      label.hidden = input.disabled;
+      label.style.display = input.disabled ? 'none' : 'block';
+      label.append(input, ' ' + x.rotulo + (x.horas ? ' · ' + carga(x.horas) : ''));
+      campos.append(label);
+    });
+  }
   function opcoes(select, placeholder, lista, id, rotulo) {
     select.replaceChildren(new Option(placeholder, ''));
     lista.forEach(x => select.add(new Option(rotulo(x), id(x))));
   }
   function botoes() {
     conferir.disabled = ocupado || !evento.value || !pessoa.value;
-    emitir.disabled = ocupado || !revisado || !pres.checked || motivo.value.trim().length < 5;
+    emitir.disabled = ocupado || !revisado || !temMarca() || !pres.checked || motivo.value.trim().length < 5;
   }
   function zerar() {
-    revisado = null; pres.checked = false; motivo.value = '';
+    revisado = null; pres.checked = false; motivo.value = ''; mostrarEncontros([]);
     g('compRevisao').hidden = true; botoes();
   }
   function pessoasVazias() {
@@ -38,7 +75,7 @@
     // Busca a lista ao abrir: não mantém dados de uma sessão anterior.
     chamarUma('ADM_complementoEventos', null, 'Buscando eventos já emitidos…', r => {
       eventos = r.eventos || [];
-      opcoes(evento, 'Selecione o evento', eventos, x => x.aba, x => x.nome + ' · ' + x.data);
+      opcoesEventos(eventos);
       g('compDados').hidden = !eventos.length;
       if (!eventos.length) msg('Nenhum evento já emitido com lista compatível foi encontrado.');
     });
@@ -46,7 +83,7 @@
   evento.addEventListener('change', () => {
     const e = eventos.find(x => x.aba === evento.value);
     pessoasVazias(); g('compTermo').value = ''; msg('');
-    g('compEventoInfo').textContent = e ? [e.titulo !== e.nome ? e.titulo : '', e.data, e.carga + ' h', e.local].filter(Boolean).join(' · ') : '';
+    g('compEventoInfo').textContent = e ? [e.titulo !== e.nome ? e.titulo : '', e.data, carga(e.carga), e.local].filter(Boolean).join(' · ') : '';
   });
   pessoa.addEventListener('change', () => { zerar(); msg(''); });
   motivo.addEventListener('input', botoes); pres.addEventListener('change', botoes);
@@ -75,15 +112,16 @@
       if (dados.aba !== evento.value || dados.ref !== pessoa.value) return;
       msg([r.mensagem, r.idCertificado].filter(Boolean).join(' '), r.podeEmitir ? '' : 'error');
       if (!r.podeEmitir) return;
-      revisado = dados;
-      g('compResumo').textContent = [r.pessoa, r.unidade, r.evento.nome, r.evento.data, r.evento.carga + ' h'].filter(Boolean).join(' · ');
+      revisado = Object.assign({}, dados, { versaoFonte: r.versaoFonte || '' });
+      mostrarEncontros(r.encontros || []);
+      g('compResumo').textContent = [r.pessoa, r.evento.etapa === 'II' ? '' : r.unidade, r.evento.nome, r.evento.data, carga(r.evento.carga)].filter(Boolean).join(' · ');
       g('compRevisao').hidden = false;
     });
   });
   emitir.addEventListener('click', () => {
-    if (ocupado || !revisado || !pres.checked || motivo.value.trim().length < 5) return;
+    if (ocupado || !revisado || !temMarca() || !pres.checked || motivo.value.trim().length < 5) return;
     if (!window.confirm('Emitir um certificado oficial somente para esta pessoa?')) return;
-    const dados = Object.assign({}, revisado, { motivo: motivo.value.trim(), presencaConfirmada: true });
+    const dados = Object.assign({}, revisado, { motivo: motivo.value.trim(), presencaConfirmada: true, marcas: marcas() });
     chamarUma('ADM_complementoEmitir', dados, 'Gerando um certificado…', r => {
       zerar();
       msg([r.mensagem || (r.ok ? 'Certificado emitido.' : 'O certificado não foi emitido.'), r.idCertificado].filter(Boolean).join(' '), r.ok ? '' : 'error');

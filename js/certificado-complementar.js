@@ -10,10 +10,10 @@
   campos.hidden = true;
   campos.style.marginBlock = '0.75rem';
   g('compResumo').after(campos);
-  const etapas = { I: 'Etapa I · Formação em Rede', II: 'Etapa II · Encontros por escola', III: 'Etapa III · Palestras e seminários' };
+  const etapas = { I: 'Etapa I · Formação em Rede', II: 'Etapa II · Encontros por escola', III: 'Etapa III · Palestras e seminários', P: 'Programas · Alfabetiza MT e ProLEEI' };
   function opcoesEventos(lista) {
     evento.replaceChildren(new Option('Selecione a etapa, escola ou evento', ''));
-    ['I', 'II', 'III', ''].forEach(etapa => {
+    ['I', 'II', 'III', 'P', ''].forEach(etapa => {
       const grupo = lista.filter(x => (etapas[x.etapa] ? x.etapa : '') === etapa);
       if (!grupo.length) return;
       const alvo = etapa ? document.createElement('optgroup') : evento;

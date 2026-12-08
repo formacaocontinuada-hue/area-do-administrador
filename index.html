@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Área do Administrador | Portal SEMEC</title>
+<meta name="description" content="Área de administração da formação continuada da Rede Municipal de Ensino de Tangará da Serra.">
+<script src="js/manutencao.js"></script>
+<script>
+  // O visual vem do Portal (um só padrão). No GitHub Pages o Portal fica na pasta ao lado.
+  window.PORTAL = location.hostname.endsWith('github.io') ? '../portalsemec_tgamt/' : 'portal/';
+  document.write('<link rel="stylesheet" href="' + window.PORTAL + 'css/portal.css">');
+  document.write('<link rel="icon" href="' + window.PORTAL + 'assets/marca/emblema-portal-semec.webp" type="image/webp">');
+</script>
+<link rel="stylesheet" href="css/area.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <!-- Menu lateral (o mesmo do Portal): abre pelo botão ☰ -->
+  <aside class="sidebar" id="menu-lateral" aria-label="Menu principal" inert>
+    <div class="sidebar-brand">
+      <img id="marcaMenu" alt="">
+      <div>
+        <strong>Portal SEMEC</strong>
+        <span>Área do Administrador</span>
+      </div>
+    </div>
+    <button class="sidebar-close" type="button" aria-label="Fechar menu" data-menu-close>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <nav class="nav">
+      <div class="nav-group">
+        <p>Principal</p>
+        <a href="#/inicio" data-lugar="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Início</a>
+        <a href="#/presencas" data-lugar="presencas"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 14h2M14 18h2M18 18h2v2"/></svg>Presenças a conferir</a>
+        <a href="#/correcoes" data-lugar="correcoes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"/><path d="m9 10 2 2 4-4"/></svg>Correções</a>
+        <a href="#/certificados" data-lugar="certificados"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M9 16l2 2 4-4"/></svg>Certificados</a>
+        <a href="#/materiais" data-lugar="materiais"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg>Pedidos de material</a>
+      </div>
+      <div class="nav-group">
+        <p>Rede</p>
+        <a href="#/ilhas" data-lugar="ilhas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.5 2.5 13.5 0 16M12 4c-2.5 2.5-2.5 13.5 0 16"/></svg>Ilhas formativas</a>
+        <a href="#/equipe" data-lugar="equipe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2.5 20c0-3 2.5-5.5 5.5-5.5s5.5 2.5 5.5 5.5M10.5 20c0-3 2.5-5.5 5.5-5.5s5.5 2.5 5.5 5.5"/></svg>Equipe e permissões</a>
+        <a href="#/formacoes" data-lugar="formacoes"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Formações</a>
+        <a href="#/eventos" data-lugar="eventos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8-4.3-4.1 5.9-.9z"/></svg>Eventos</a>
+      </div>
+      <div class="nav-group">
+        <p>Regras e ano</p>
+        <a href="#/regras" data-lugar="regras"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Regras e modelos</a>
+        <a href="#/auditoria" data-lugar="auditoria"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4M12 8v4l3 2"/></svg>Histórico de alterações</a>
+        <a href="#/ano" data-lugar="ano"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>Abrir o novo ano</a>
+      </div>
+      <div class="nav-group">
+        <p>Outras áreas</p>
+        <a id="linkFormador" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5M16 4.5a3.5 3.5 0 0 1 0 7M18 13.7c2 .9 3.5 3 3.5 6.3"/></svg>Área do Formador</a>
+        <a id="linkEscola" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Área da Escola</a>
+        <a id="linkQuadro" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.5-1.5 1.7-2.3 3-2.3s2.5.8 3 2.3M14 10h4M14 13h4"/></svg>Quadro de servidores</a>
+        <a id="linkCentral" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Central de Certificados</a>
+      </div>
+      <div class="nav-group">
+        <p>Conta</p>
+        <button type="button" data-acao="trocar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>Trocar de pessoa</button>
+        <button type="button" data-acao="sairAparelho"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0"/></svg>Sair deste aparelho</button>
+        <a id="linkPortal" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Página inicial do Portal</a>
+      </div>
+    </nav>
+  </aside>
+  <button class="backdrop" type="button" aria-label="Fechar menu" data-menu-close hidden></button>
+
+  <header class="topbar" id="topo" hidden>
+    <div class="topbar-left">
+      <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-lateral">
+        <span></span><span></span><span></span>
+      </button>
+      <div>
+        <p>Portal SEMEC / Área do Administrador</p>
+        <h1 id="tituloTela">Início</h1>
+      </div>
+    </div>
+    <a class="user-summary af-quem" href="#/inicio" aria-label="Quem está usando">
+      <span class="af-ini" id="quemIni"></span>
+      <div>
+        <strong id="quemNome"></strong>
+        <span id="quemIlha">Administração</span>
+      </div>
+    </a>
+  </header>
+
+  <main class="main" id="conteudo" tabindex="-1">
+    <div class="content" id="tela"></div>
+  </main>
+
+  <div class="af-aviso" id="aviso" role="status" hidden></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/exemplo.js"></script>
+  <script src="js/base.js"></script>
+  <script src="js/telas-entrada.js"></script>
+  <script src="js/telas-admin.js"></script>
+  <script src="js/telas-admin-materiais.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

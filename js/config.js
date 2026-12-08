@@ -5,7 +5,7 @@
   AF_CONFIG.API: fica sempre vazio — a prévia (previa.html) roda só com dados inventados.
 */
 window.ADM_CONFIG = {
-  API: ''
+  API: 'https://script.google.com/macros/s/AKfycbyEmS9IvLAdvmvEu3lHhNqzexxLNsAJJUwKw0aS-BTGX0bvRwoVB6XxdkEcE8g6nLOxlA/exec'
 };
 window.AF_CONFIG = {
   API: ''

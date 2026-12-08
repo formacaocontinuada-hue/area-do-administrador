@@ -21,7 +21,7 @@
   .aba { min-height: var(--control-height); border: 1px solid rgba(6, 42, 90, 0.18); border-radius: var(--radius);
     background: var(--surface); padding: 0 16px; color: var(--navy); font: inherit; font-size: 0.9rem; font-weight: 900; cursor: pointer; }
   .aba[aria-selected="true"] { border-color: var(--navy); background: var(--navy); color: var(--surface); }
-  .aba .conta { display: inline-block; min-width: 22px; margin-left: 6px; border-radius: 999px; background: #c62828; padding: 1px 7px; color: #fff; font-size: 0.78rem; }
+  .aba .conta, .chip-btn .conta { display: inline-block; min-width: 22px; margin-left: 6px; border-radius: 999px; background: #c62828; padding: 1px 7px; color: #fff; font-size: 0.78rem; }
   .barra { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 10px; }
   .barra .field { flex: 1 1 240px; }
   .barra .acoes { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -123,6 +123,42 @@
   .fc-acoes { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; }
   .fc-acoes > div { display: flex; flex-wrap: wrap; gap: 10px; }
 
+  .atl-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .atl-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 12px; border: 1px solid rgba(6, 42, 90, 0.14); border-radius: var(--radius); background: var(--surface); text-align: left; font: inherit; color: inherit; cursor: pointer; }
+  .atl-card:hover, .atl-card:focus-visible { border-color: var(--navy); }
+  .atl-card .atl-ini { grid-row: span 2; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--blue-soft); color: var(--navy); font-weight: 700; }
+  .atl-card strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+  .atl-card small { color: var(--muted); font-size: .85rem; }
+  .atl-card.inativo { opacity: .6; }
+  .atl-card .atl-bolo { color: #b83280; font-weight: 700; }
+  .atl-modal { max-width: 760px; }
+  .atl-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .atl-prompt { width: 100%; font: inherit; font-size: .9rem; padding: 10px; border: 1px solid rgba(6, 42, 90, 0.18); border-radius: var(--radius); background: #fbfcfe; resize: vertical; }
+  .atl-grupo { margin: 12px 0; }
+  .atl-grupo h4 { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 0 8px; color: var(--navy); font-size: .95rem; }
+  .atl-fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+  .atl-foto { position: relative; display: block; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: var(--blue-soft); }
+  .atl-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .atl-foto span { position: absolute; inset: auto 0 0 0; padding: 2px 6px; background: rgba(6, 42, 90, .7); color: #fff; font-size: .7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .atl-foto button { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: rgba(255,255,255,.9); cursor: pointer; font-size: 1rem; line-height: 1; }
+  .atl-enviar { position: relative; overflow: hidden; }
+  .atl-enviar input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .atl-sit { min-height: 36px; }
+  .ev-trilha { display: flex; gap: 8px; overflow-x: auto; margin: 4px 0 14px; padding-bottom: 4px; }
+  .ev-trilha button { flex: 1 0 auto; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line, #d8dee8); border-radius: 12px; background: #fff; color: inherit; font: inherit; cursor: pointer; }
+  .ev-trilha b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--blue-soft); font-size: .85rem; }
+  .ev-trilha button[aria-current] { border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
+  .ev-trilha button[aria-current] b { background: var(--navy); color: #fff; }
+  .ev-trilha button.feito b { background: #1a8c63; color: #fff; }
+  .ev-guia { display: flex; gap: 12px; align-items: center; margin: 0 0 12px; padding: 10px 14px; border-radius: var(--radius); background: var(--blue-soft); }
+  .ev-guia img { width: 72px; height: 72px; object-fit: contain; flex: none; }
+  .ev-guia p { margin: 0; font-size: .95rem; }
+  .ev-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; }
+  .ev-etapa .ev-passo { margin-top: 4px; }
+  #evResumo dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; }
+  #evResumo dt { font-weight: 700; }
+  #evResumo dd { margin: 0; }
+  @media (max-width: 560px) { .ev-trilha span { display: none; } .ev-trilha button[aria-current] span { display: inline; } .ev-guia img { width: 56px; height: 56px; } }
   .ev-passo { margin: 18px 0 8px; color: var(--navy); font-size: 1rem; }
   .opcoes-destino { display: grid; gap: 8px; margin: 0 0 12px; }
   .caixa-info { display: grid; gap: 8px; margin: 0 0 12px; padding: 12px 14px; border-radius: var(--radius); background: var(--blue-soft); color: var(--text-body); font-size: 0.92rem; }
@@ -185,6 +221,7 @@
       <div class="nav-group">
         <p>Principal</p>
         <a href="#conteudo" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 3 8.4 7 10 4-1.6 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>Área do Administrador</a>
+        <a href="#atelie" data-ir-tela="atelie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8-.5-1-.1-2.2 1.1-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg>Ateliê dos Colegas</a>
         <a href="previa.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h6"/></svg>Próximas funções (prévia)</a>
       </div>
       <div class="nav-group">
@@ -245,6 +282,7 @@
           <button class="aba" type="button" role="tab" data-tela="equipes" aria-selected="false">Equipes</button>
           <button class="aba" type="button" role="tab" data-tela="atividade" aria-selected="false">Atividade</button>
           <button class="aba" type="button" role="tab" data-tela="relescola" aria-selected="false">Relatório da escola</button>
+          <button class="aba" type="button" role="tab" data-tela="atelie" aria-selected="false">Ateliê dos Colegas</button>
         </div>
 
         <!-- ============ 0. CAIXA DE ENTRADA (19/11/2026) ============ -->
@@ -334,6 +372,14 @@
               <span>Evento que <b>entra na Etapa I</b> (sem certificado próprio): escolha essa opção no passo 2 e as presenças vão para a lista da Etapa I.</span>
             </div>
             <p class="alert" id="evOrigem" hidden></p>
+                        <nav class="ev-trilha" aria-label="Passos para gerar o certificado">
+              <button type="button" data-ev-ir="1" aria-current="step"><b>1</b><span>Lista</span></button>
+              <button type="button" data-ev-ir="2"><b>2</b><span>Evento</span></button>
+              <button type="button" data-ev-ir="3"><b>3</b><span>Conferir</span></button>
+              <button type="button" data-ev-ir="4"><b>4</b><span>Gerar</span></button>
+            </nav>
+            <div class="ev-etapa" data-ev-etapa="1">
+              <div class="ev-guia"><img src="" data-ev-img="tangara-gerar-evento" alt=""><p>Cole o <b>link da planilha de respostas</b> do formulário de presença e clique em <b>Ler a lista</b>. Eu acho sozinho as colunas de nome, CPF e unidade; você só confere.</p></div>
             <h3 class="ev-passo">1. Lista de presença</h3>
             <div class="barra">
               <label class="field"><span>Link da planilha de respostas</span><input id="evLink" type="url" maxlength="500" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/d/..."></label>
@@ -348,7 +394,10 @@
               </div>
               <p class="lgpd" id="evInfoLista" style="margin-top:0"></p>
             </div>
-
+            <div class="ev-nav"><span></span><button class="button button-primary" type="button" data-ev-ir="2" data-ev-proximo>Próximo ›</button></div>
+            </div>
+            <div class="ev-etapa" data-ev-etapa="2" hidden>
+              <div class="ev-guia"><img src="" data-ev-img="tangara-calendario" alt=""><p>Agora conte <b>como foi o evento</b>: nome, data, carga horária e quem ministrou. Se as horas vão para a Etapa I, marque a segunda opção.</p></div>
             <h3 class="ev-passo">2. O evento</h3>
             <div class="opcoes-destino" role="radiogroup" aria-label="Certificado">
               <label class="marcar"><input type="radio" name="evDestino" value="PROPRIO" checked><span><b>Tem certificado próprio</b> (palestra, seminário, oficina…)</span></label>
@@ -374,7 +423,10 @@
               <label class="field"><span>Modelo do certificado</span><select id="evModelo"><option value="">Modelo padrão das palestras</option><option value="OUTRO">Outro modelo (link do Google Slides)</option></select></label>
               <label class="field" id="evModeloLinkCampo" hidden><span>Link do modelo (Slides)</span><input id="evModeloLink" type="url" maxlength="300" autocomplete="off"></label>
             </div>
-
+            <div class="ev-nav"><button class="button button-ghost" type="button" data-ev-ir="1">‹ Voltar</button><button class="button button-primary" type="button" data-ev-ir="3" data-ev-proximo>Próximo ›</button></div>
+            </div>
+            <div class="ev-etapa" data-ev-etapa="3" hidden>
+              <div class="ev-guia"><img src="" data-ev-img="tangara-consulta-certificados" alt=""><p>Vou <b>conferir cada nome com a Base</b>. Quem não for encontrado fica como pendente e não trava nada: você resolve depois em "Não gerados".</p></div>
             <h3 class="ev-passo">3. Conferir com a Base</h3>
             <div class="barra"><div class="acoes"><button class="button button-ghost" type="button" id="evSimular">Conferir quem vai receber</button></div></div>
             <div id="evResultado" hidden>
@@ -387,7 +439,11 @@
               <ul class="lista" id="evPendentes"></ul>
               <p class="lgpd" id="evNotaPend">Os pendentes não travam o evento: depois de criado, eles aparecem em "Não gerados" para você resolver.</p>
             </div>
-
+            <div class="ev-nav"><button class="button button-ghost" type="button" data-ev-ir="2">‹ Voltar</button><button class="button button-primary" type="button" data-ev-ir="4" data-ev-proximo>Próximo ›</button></div>
+            </div>
+            <div class="ev-etapa" data-ev-etapa="4" hidden>
+              <div class="ev-guia"><img src="" data-ev-img="tangara-certificados-gerados" alt=""><p>Confira o <b>resumo</b>. Se estiver tudo certo, é só gerar.</p></div>
+              <div class="caixa-info" id="evResumo"></div>
             <h3 class="ev-passo">4. Gerar</h3>
             <label class="marcar" data-so-admin data-so-proprio><input type="checkbox" id="evIniciar" checked><span>Começar a gerar agora (inicia a fila)</span></label>
             <div id="evMsg"></div>
@@ -403,6 +459,8 @@
                 <button class="button button-primary" type="button" id="evLiberar">Está certo: gerar todos</button>
                 <button class="button button-ghost" type="button" id="evDescartar">Descartar e corrigir</button>
               </div>
+            </div>
+            <div class="ev-nav"><button class="button button-ghost" type="button" data-ev-ir="3">‹ Voltar</button></div>
             </div>
           </section>
         </div>
@@ -558,6 +616,65 @@
 </div>
       </div>
 
+      <!-- ============ ATELIÊ DOS COLEGAS (07/12/2026) — só a administração ============ -->
+      <div data-painel="atelie" hidden style="display:grid;gap:18px">
+        <section class="panel" aria-labelledby="tituloAtl">
+          <div class="panel-heading"><div><p class="kicker">Só para você</p><h2 id="tituloAtl">Ateliê dos Colegas</h2></div><span id="atlConta"></span></div>
+          <div class="ev-guia"><img src="" data-ev-img="tangara-area-administrador" alt=""><p>Aqui fica a <b>ficha de cada colega</b> para as artes: como a pessoa é, do que gosta, as fotos e as artes prontas. Quando alguém pedir uma arte, anote em <b>Pedidos</b>. O prompt do chibi sai pronto para copiar.</p></div>
+          <div class="chips" role="group" aria-label="Mostrar">
+            <button class="chip-btn" type="button" data-atl-aba="colegas" aria-pressed="true">Colegas</button>
+            <button class="chip-btn" type="button" data-atl-aba="pedidos" aria-pressed="false">Pedidos de arte<span class="conta" id="atlContaPed" hidden></span></button>
+            <button class="chip-btn" type="button" data-atl-aba="aniversarios" aria-pressed="false">Aniversariantes</button>
+            <button class="chip-btn" type="button" data-atl-aba="ajustes" aria-pressed="false">Ajustes</button>
+          </div>
+          <div id="atlMsg"></div>
+
+          <div data-atl-painel="colegas">
+            <div class="barra" style="margin-top:14px">
+              <label class="field"><span>Procurar</span><input id="atlBusca" type="search" maxlength="60" autocomplete="off" placeholder="Nome, apelido ou setor"></label>
+              <label class="field" style="flex:0 1 180px"><span>Mostrar</span><select id="atlFiltro"><option value="ativos">Ativos</option><option value="inativos">Inativos</option><option value="todos">Todos</option></select></label>
+              <div class="acoes"><button class="button button-primary" type="button" id="atlNovo">Novo colega</button></div>
+            </div>
+            <div class="atl-grade" id="atlLista"></div>
+          </div>
+
+          <div data-atl-painel="pedidos" hidden>
+            <h3 class="ev-passo">Anotar um pedido</h3>
+            <div class="barra">
+              <label class="field"><span>Arte de quem</span><select id="atlPedColega"></select></label>
+              <label class="field"><span>Quem pediu</span><input id="atlPedQuem" type="text" maxlength="120" autocomplete="off" placeholder="Ex.: Fátima, para a equipe"></label>
+            </div>
+            <div class="barra">
+              <label class="field"><span>Ocasião</span><input id="atlPedOcasiao" type="text" maxlength="150" autocomplete="off" placeholder="Ex.: aniversário, despedida, boas-vindas"></label>
+              <label class="field" style="flex:0 1 180px"><span>Para quando</span><input id="atlPedPrazo" type="date"></label>
+              <label class="field" style="flex:0 1 180px"><span>Formato</span><select id="atlPedFormato"><option>Retrato A4</option><option>Quadrado (post)</option><option>Story (9:16)</option><option>Figurinha</option></select></label>
+            </div>
+            <label class="field"><span>Observação (opcional)</span><input id="atlPedObs" type="text" maxlength="500" autocomplete="off"></label>
+            <div class="barra" style="margin-top:10px"><div class="acoes"><button class="button button-primary" type="button" id="atlPedSalvar">Anotar pedido</button></div></div>
+            <h3 class="ev-passo">Pedidos</h3>
+            <ul class="lista" id="atlPedidos"></ul>
+          </div>
+
+          <div data-atl-painel="aniversarios" hidden>
+            <div class="barra" style="margin-top:14px"><label class="field" style="flex:0 1 220px"><span>Mês</span><select id="atlMes"></select></label></div>
+            <ul class="lista" id="atlAniv"></ul>
+          </div>
+
+          <div data-atl-painel="ajustes" hidden>
+            <h3 class="ev-passo">Pasta do Drive</h3>
+            <p class="lgpd" id="atlPastaInfo" style="margin-top:0"></p>
+            <div class="barra">
+              <label class="field"><span>Usar outra pasta (cole o link da pasta dos colegas)</span><input id="atlPastaLink" type="url" maxlength="300" autocomplete="off" placeholder="https://drive.google.com/drive/folders/..."></label>
+              <div class="acoes"><button class="button button-ghost" type="button" id="atlPastaSalvar">Usar esta pasta</button></div>
+            </div>
+            <p class="lgpd">Dentro da pasta, cada colega ganha uma pasta com o nome dele (se já existir uma com o mesmo nome, ela é usada), com Fotos, Grupo e Artes.</p>
+            <h3 class="ev-passo">Modelo do prompt do chibi</h3>
+            <p class="lgpd" style="margin-top:0">Cole aqui o seu prompt. Onde quiser a informação da ficha, use: {APELIDO_OU_NOME} {NOME} {FUNCAO} {SETOR} {CABELO} {OLHOS_PELE} {OCULOS} {ESTILO} {CORES} {GOSTOS} {OCASIAO}</p>
+            <label class="field"><span>Prompt</span><textarea id="atlPromptModelo" rows="9" maxlength="4000"></textarea></label>
+            <div class="barra" style="margin-top:10px"><div class="acoes"><button class="button button-primary" type="button" id="atlPromptSalvar">Guardar o modelo</button></div></div>
+          </div>
+        </section>
+      </div>
       <!-- ============ 6. ATIVIDADE (01/12/2026) ============ -->
       <div data-painel="atividade" hidden style="display:grid;gap:18px">
         <section class="summary-strip" aria-label="Resumo da atividade">
@@ -771,6 +888,45 @@
     </div>
   </div>
 
+  <!-- Ateliê: ficha do colega -->
+  <div class="modal" id="modalColega" hidden>
+    <div class="modal-panel atl-modal" role="dialog" aria-modal="true" aria-labelledby="colTitulo">
+      <button class="modal-close" type="button" aria-label="Fechar" data-fechar="modalColega">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <div><p class="kicker" id="colKicker">Ficha do colega</p><h2 id="colTitulo" style="margin:0">Novo colega</h2></div>
+      <div class="atl-campos">
+        <label class="field"><span>Nome</span><input id="colNome" type="text" maxlength="120" autocomplete="off"></label>
+        <label class="field"><span>Como chamamos (apelido)</span><input id="colApelido" type="text" maxlength="60" autocomplete="off"></label>
+        <label class="field"><span>Setor</span><input id="colSetor" type="text" maxlength="120" autocomplete="off" placeholder="Ex.: Formação Continuada"></label>
+        <label class="field"><span>Função</span><input id="colFuncao" type="text" maxlength="120" autocomplete="off" placeholder="Ex.: coordenadora"></label>
+        <label class="field"><span>Aniversário (dia/mês)</span><input id="colAniv" type="text" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="07/12"></label>
+        <label class="field"><span>Óculos</span><input id="colOculos" type="text" maxlength="120" autocomplete="off" placeholder="Ex.: sem óculos / óculos redondos pretos"></label>
+        <label class="field"><span>Cabelo</span><input id="colCabelo" type="text" maxlength="300" autocomplete="off" placeholder="Ex.: castanho, ondulado, na altura do ombro"></label>
+        <label class="field"><span>Olhos e pele</span><input id="colOlhos" type="text" maxlength="300" autocomplete="off" placeholder="Ex.: olhos castanhos, pele morena clara"></label>
+        <label class="field"><span>Estilo de roupa</span><input id="colEstilo" type="text" maxlength="300" autocomplete="off" placeholder="Ex.: blusa social, colar de pérolas"></label>
+        <label class="field"><span>Cores preferidas</span><input id="colCores" type="text" maxlength="200" autocomplete="off" placeholder="Ex.: rosa queimado e dourado"></label>
+      </div>
+      <label class="field"><span>Do que gosta (objetos, hobbies, bichos, frases)</span><textarea id="colGostos" rows="2" maxlength="500"></textarea></label>
+      <label class="field"><span>Observações</span><textarea id="colObs" rows="2" maxlength="500"></textarea></label>
+      <div id="colMsg"></div>
+      <div class="modal-actions">
+        <button class="button button-ghost" type="button" id="colSituacao" hidden>Inativar</button>
+        <button class="button button-primary" type="button" id="colSalvar">Salvar a ficha</button>
+      </div>
+
+      <div id="colExtra" hidden>
+        <h3 class="ev-passo">Prompt do chibi</h3>
+        <div class="barra"><label class="field"><span>Ocasião da arte</span><input id="colOcasiao" type="text" maxlength="150" autocomplete="off" placeholder="Ex.: aniversário"></label></div>
+        <textarea id="colPrompt" class="atl-prompt" rows="8" readonly aria-label="Prompt pronto"></textarea>
+        <div class="barra" style="margin-top:8px"><div class="acoes"><button class="button button-primary" type="button" id="colCopiar">Copiar o prompt</button></div></div>
+
+        <h3 class="ev-passo">Fotos e artes</h3>
+        <p class="lgpd" style="margin-top:0"><a id="colPasta" href="#" target="_blank" rel="noopener">Abrir a pasta no Drive</a></p>
+        <div id="colArquivos"><p class="lgpd">Abrindo as fotos…</p></div>
+      </div>
+    </div>
+  </div>
   <!-- Pedido de certificado de evento -->
   <div class="modal" id="modalSol" hidden>
     <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="solTitulo">
@@ -919,7 +1075,8 @@ function irPara(tela){
   document.querySelectorAll('[data-tela]').forEach(b => b.setAttribute('aria-selected', b.dataset.tela === tela));
   document.querySelectorAll('[data-painel]').forEach(p => { p.hidden = p.dataset.painel !== tela; p.style.display = p.hidden ? 'none' : 'grid'; });
   if (tela === 'caixa') carregarCaixa();
-  if (tela === 'evento') carregarOpcoesEvento();
+  if (tela === 'evento') { carregarOpcoesEvento(); evImagens(); }
+  if (tela === 'atelie') { evImagens(); if (!ATL) carregarAtelie(); }
   if (tela === 'geral' && !GERAL) carregarGeral();
   if (tela === 'pendentes' && !PEND) abrirPendentes($('pendAba').value);
   if (tela === 'pedidos') carregarPedidos();
@@ -1249,6 +1406,7 @@ $('evLer').addEventListener('click', () => {
     montarColunasEvento();
     $('evColunas').hidden = false;
     if (!$('evNome').value) $('evNome').value = r.titulo.replace(/\s*\(respostas\)\s*$/i, '');
+    aviso('Lista lida: ' + r.abas.reduce((x, a) => x + a.linhas, 0) + ' resposta(s). Confira as colunas e clique em Próximo.');
   }).catch(e => erroModal('evMsg', e));
 });
 function montarColunasEvento(){
@@ -1337,6 +1495,7 @@ function limparEvento(){
   EV_LISTA = null; EV_PROVA = null; $('evColunas').hidden = true; $('evResultado').hidden = true;
   ['evLink', 'evNome', 'evTitulo', 'evData', 'evCh', 'evPalestrante', 'evLocal', 'evPublico'].forEach(id => { $(id).value = ''; });
   $('evTurno').value = ''; $('evProva').hidden = PERFIL !== 'FORMADOR' || destinoEv() === 'ETAPA1';
+  EV_ETAPA = 1; document.querySelectorAll('[data-ev-etapa]').forEach(e => { e.hidden = e.dataset.evEtapa !== '1'; });
 }
 $('evCriar').addEventListener('click', () => {
   $('evMsg').innerHTML = '';
@@ -1349,6 +1508,46 @@ $('evCriar').addEventListener('click', () => {
     GERAL = null;
   }).catch(e => erroModal('evMsg', e)).finally(() => { btn.disabled = false; });
 });
+
+/* --- Gerar evento em passos, com o Tangará (07/12/2026). Mesmas funções de antes; só a tela mudou. --- */
+let EV_ETAPA = 1;
+function evImagens(){ document.querySelectorAll('[data-ev-img]').forEach(img => { if (!img.getAttribute('src')) img.src = PORTAL + 'assets/mascote/' + img.dataset.evImg + '.webp'; }); }
+function evFaltaNoPasso(n){
+  if (n >= 1 && !EV_LISTA) return 'Primeiro cole o link e clique em "Ler a lista".';
+  if (n >= 2) {
+    if (!$('evNome').value.trim()) return destinoEv() === 'ETAPA1' ? 'Escreva o tema do evento.' : 'Escreva o nome do evento.';
+    if (!$('evData').value) return 'Escolha a data do evento.';
+    if (!/^\d+([.,]\d+)?$/.test($('evCh').value.trim())) return 'Escreva a carga horária em horas (ex.: 4).';
+    if (destinoEv() === 'ETAPA1' && !$('evTurno').value) return 'Escolha o turno.';
+  }
+  return '';
+}
+function evResumo(){
+  const tipo = $('evTipo').selectedOptions[0] ? $('evTipo').selectedOptions[0].textContent : '';
+  const d = $('evData').value.split('-').reverse().join('/');
+  const linhas = destinoEv() === 'ETAPA1'
+    ? [['Vai para', 'Etapa I (sem certificado próprio)'], ['Tema', $('evNome').value], ['Data', d], ['Turno', $('evTurno').selectedOptions[0].textContent], ['Carga', $('evCh').value + ' h'], ['Ministrou', $('evPalestrante').value || '—']]
+    : [['Certificado', ($('evTitulo').value || $('evNome').value)], ['Tipo', tipo], ['Data', d], ['Carga', $('evCh').value + ' h'], ['Ministrou', $('evPalestrante').value || '—'], ['Local', $('evLocal').value || '—']];
+  const conf = $('evResultado').hidden ? 'Ainda não conferido.' : $('evNServ').textContent + ' servidor(es) e ' + $('evNExt').textContent + ' externo(s) recebem · ' + $('evNPend').textContent + ' pendente(s).';
+  linhas.push(['Quem recebe', conf]);
+  $('evResumo').innerHTML = '<dl>' + linhas.map(l => '<dt>' + esc(l[0]) + '</dt><dd>' + esc(l[1]) + '</dd>').join('') + '</dl>';
+}
+function evIr(n){
+  n = Math.max(1, Math.min(4, Number(n) || 1));
+  if (n > EV_ETAPA) { const falta = evFaltaNoPasso(n - 1); if (falta) { aviso(falta); return; } }
+  EV_ETAPA = n; $('evMsg').innerHTML = '';
+  document.querySelectorAll('[data-ev-etapa]').forEach(e => { e.hidden = Number(e.dataset.evEtapa) !== n; });
+  document.querySelectorAll('.ev-trilha [data-ev-ir]').forEach(b => {
+    const k = Number(b.dataset.evIr);
+    if (k === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    b.classList.toggle('feito', k < n);
+  });
+  evImagens();
+  if (n === 3 && $('evResultado').hidden) $('evSimular').click();
+  if (n === 4) evResumo();
+  const painel = document.querySelector('[data-painel="evento"]'); if (painel) painel.scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-ev-ir]'); if (b) evIr(b.dataset.evIr); });
 function irParaEvento(s){
   carregarOpcoesEvento().then(() => {
     EV_SOL = s ? s.id : ''; EV_LISTA = null; $('evColunas').hidden = true; $('evResultado').hidden = true; $('evMsg').innerHTML = '';
@@ -1359,7 +1558,7 @@ function irParaEvento(s){
       $('evCh').value = s.ch || ''; $('evPalestrante').value = s.formadores || ''; $('evLocal').value = s.local || ''; $('evPublico').value = s.publico || '';
       const t = semAcento(s.tipo).toUpperCase(); const tp = EV_OPC.tipos.find(x => t.indexOf(x.split(' ')[0]) >= 0); if (tp) $('evTipo').value = tp;
     }
-    irPara('evento');
+    irPara('evento'); evIr(1);
     if (s && s.link) $('evLer').click();
   });
 }
@@ -1969,6 +2168,159 @@ $('listaEq').addEventListener('click', ev => {
   chamar(de ? 'ADM_desativarGestor' : 'ADM_reativarGestor', { id }, de ? 'Desativando…' : 'Reativando…')
     .then(r => { aviso(r.mensagem); return carregarEquipes(); })
     .catch(e => aviso(msgErro(e)));
+});
+
+
+/* ================= ATELIÊ DOS COLEGAS (07/12/2026) =================
+   Só a administração. Dados no motor (84_Atelie.gs): planilha "Ateliê dos Colegas" e a pasta do Drive. */
+let ATL = null, ATL_ATUAL = null;
+const ATL_MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const ATL_TIPOS = [['pessoa', 'Fotos da pessoa'], ['grupo', 'Fotos em grupo'], ['arte', 'Artes prontas']];
+function atlIniciais(n){ return String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase(); }
+function atlMesDe(c){ const m = String(c.aniversario || '').match(/^(\d{2})\/(\d{2})$/); return m ? Number(m[2]) : 0; }
+function carregarAtelie(){
+  $('atlMsg').innerHTML = '';
+  return chamar('ATL_inicio', null, 'Abrindo o ateliê…').then(r => { ATL = r; desenharAtelie(); }).catch(e => erroModal('atlMsg', e));
+}
+function desenharAtelie(){
+  if (!ATL) return;
+  const termo = semAcento($('atlBusca').value), f = $('atlFiltro').value, mesHoje = new Date().getMonth() + 1;
+  const lista = ATL.colegas.filter(c => (f === 'todos' || (f === 'ativos') === c.ativo) && (!termo || semAcento([c.nome, c.apelido, c.setor, c.funcao].join(' ')).indexOf(termo) >= 0));
+  $('atlConta').textContent = ATL.colegas.filter(c => c.ativo).length + ' ativo(s)';
+  $('atlLista').innerHTML = lista.length ? lista.map(c => '<button type="button" class="atl-card' + (c.ativo ? '' : ' inativo') + '" data-atl-colega="' + esc(c.id) + '">' +
+      '<span class="atl-ini">' + esc(atlIniciais(c.apelido || c.nome)) + '</span><strong>' + esc(c.apelido || c.nome) + '</strong>' +
+      '<small>' + esc([c.apelido ? c.nome : '', c.setor].filter(Boolean).join(' · ') || ' ') + (atlMesDe(c) === mesHoje ? ' <span class="atl-bolo">· aniversário ' + esc(c.aniversario) + '</span>' : '') + '</small></button>').join('')
+    : '<p class="lgpd">' + (ATL.colegas.length ? 'Ninguém com essa busca.' : 'Nenhum colega ainda. Clique em <b>Novo colega</b>.') + '</p>';
+  // pedidos
+  const ativos = ATL.colegas.filter(c => c.ativo);
+  $('atlPedColega').innerHTML = '<option value="">Escolha…</option>' + ativos.map(c => '<option value="' + esc(c.id) + '">' + esc(c.apelido ? c.apelido + ' (' + c.nome + ')' : c.nome) + '</option>').join('');
+  const nomeDe = id => { const c = ATL.colegas.find(x => x.id === id); return c ? (c.apelido || c.nome) : 'Colega'; };
+  const ordem = { Pedido: 0, Fazendo: 1, Entregue: 2 };
+  const peds = ATL.pedidos.slice().sort((a, b) => (ordem[a.situacao] - ordem[b.situacao]) || String(a.prazo || '9').localeCompare(String(b.prazo || '9')));
+  const abertos = peds.filter(p => p.situacao !== 'Entregue').length;
+  $('atlContaPed').hidden = !abertos; $('atlContaPed').textContent = abertos;
+  $('atlPedidos').innerHTML = peds.length ? peds.map(p => '<li><div><strong>' + esc(nomeDe(p.colegaId)) + ' — ' + esc(p.ocasiao) + '</strong><small>' +
+      esc([p.quemPediu ? 'pedido por ' + p.quemPediu : '', p.formato, p.prazo ? 'para ' + p.prazo.split('-').reverse().join('/') : 'sem prazo', p.obs].filter(Boolean).join(' · ')) + '</small></div>' +
+      '<select class="atl-sit" data-atl-ped="' + esc(p.id) + '" aria-label="Situação">' + ['Pedido', 'Fazendo', 'Entregue'].map(s => '<option' + (s === p.situacao ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></li>').join('')
+    : '<li class="vazio">Nenhum pedido anotado.</li>';
+  // aniversários
+  if (!$('atlMes').options.length) { $('atlMes').innerHTML = ATL_MESES.map((m, i) => '<option value="' + (i + 1) + '">' + m[0].toUpperCase() + m.slice(1) + '</option>').join(''); $('atlMes').value = String(mesHoje); }
+  const mes = Number($('atlMes').value);
+  const aniv = ativos.filter(c => atlMesDe(c) === mes).sort((a, b) => a.aniversario.localeCompare(b.aniversario));
+  $('atlAniv').innerHTML = aniv.length ? aniv.map(c => '<li><div><strong>' + esc(c.aniversario) + ' — ' + esc(c.apelido || c.nome) + '</strong><small>' + esc(c.setor || '') + '</small></div>' +
+      '<button class="button button-ghost" type="button" data-atl-colega="' + esc(c.id) + '">Abrir a ficha</button></li>').join('') : '<li class="vazio">Ninguém com aniversário anotado neste mês.</li>';
+  // ajustes
+  $('atlPastaInfo').innerHTML = 'Agora: <a href="' + esc(ATL.pasta.url) + '" target="_blank" rel="noopener">' + esc(ATL.pasta.nome) + '</a> · <a href="' + esc(ATL.planilha) + '" target="_blank" rel="noopener">planilha do ateliê</a>';
+  if (document.activeElement !== $('atlPromptModelo')) $('atlPromptModelo').value = ATL.prompt;
+}
+document.querySelectorAll('[data-atl-aba]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-atl-aba]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  document.querySelectorAll('[data-atl-painel]').forEach(p => { p.hidden = p.dataset.atlPainel !== b.dataset.atlAba; });
+}));
+document.querySelectorAll('[data-ir-tela]').forEach(a => a.addEventListener('click', ev => {
+  ev.preventDefault(); if (document.body.classList.contains('menu-open')) document.querySelectorAll('[data-menu-close]')[0].click(); irPara(a.dataset.irTela);
+}));
+$('atlBusca').addEventListener('input', desenharAtelie);
+$('atlFiltro').addEventListener('change', desenharAtelie);
+$('atlMes').addEventListener('change', desenharAtelie);
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-atl-colega]'); if (b) abrirColega(ATL.colegas.find(c => c.id === b.dataset.atlColega)); });
+$('atlNovo').addEventListener('click', () => abrirColega(null));
+
+const COL_CAMPOS = { colNome: 'nome', colApelido: 'apelido', colSetor: 'setor', colFuncao: 'funcao', colAniv: 'aniversario', colOculos: 'oculos', colCabelo: 'cabelo', colOlhos: 'olhosPele', colEstilo: 'estilo', colCores: 'cores', colGostos: 'gostos', colObs: 'obs' };
+function abrirColega(c){
+  ATL_ATUAL = c || null;
+  Object.keys(COL_CAMPOS).forEach(id => { $(id).value = c ? (c[COL_CAMPOS[id]] || '') : ''; });
+  $('colTitulo').textContent = c ? (c.apelido || c.nome) : 'Novo colega';
+  $('colKicker').textContent = c ? (c.ativo ? 'Ficha do colega' : 'Ficha do colega (inativo)') : 'Ficha do colega';
+  $('colMsg').innerHTML = ''; $('colOcasiao').value = '';
+  $('colSituacao').hidden = !c; $('colSituacao').textContent = c && !c.ativo ? 'Reativar' : 'Inativar';
+  $('colExtra').hidden = !c;
+  abrir('modalColega');
+  if (c) { montarPrompt(); carregarArquivos(); } else $('colNome').focus();
+}
+function montarPrompt(){
+  if (!ATL_ATUAL || !ATL) return;
+  const c = {}; Object.keys(COL_CAMPOS).forEach(id => { c[COL_CAMPOS[id]] = $(id).value.trim(); });
+  const v = { APELIDO_OU_NOME: c.apelido || c.nome, NOME: c.nome, FUNCAO: c.funcao || 'servidora', SETOR: c.setor || 'Secretaria Municipal de Educação', CABELO: c.cabelo || 'como na foto',
+    OLHOS_PELE: c.olhosPele || 'traços como na foto', OCULOS: c.oculos || 'sem óculos', ESTILO: c.estilo || 'roupa de trabalho elegante', CORES: c.cores || 'tons suaves',
+    GOSTOS: c.gostos || 'elementos do dia a dia na educação', OCASIAO: $('colOcasiao').value.trim() || 'homenagem da equipe' };
+  $('colPrompt').value = ATL.prompt.replace(/\{([A-Z_]+)\}/g, (m, k) => v[k] !== undefined ? v[k] : m);
+}
+$('colOcasiao').addEventListener('input', montarPrompt);
+Object.keys(COL_CAMPOS).forEach(id => $(id).addEventListener('input', montarPrompt));
+$('colCopiar').addEventListener('click', () => {
+  const t = $('colPrompt').value;
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => aviso('Prompt copiado.'), () => { $('colPrompt').select(); document.execCommand('copy'); aviso('Prompt copiado.'); });
+});
+$('colSalvar').addEventListener('click', () => {
+  const dados = { id: ATL_ATUAL ? ATL_ATUAL.id : '' }; Object.keys(COL_CAMPOS).forEach(id => { dados[COL_CAMPOS[id]] = $(id).value.trim(); });
+  if (!dados.nome) return erroModal('colMsg', 'Escreva o nome do colega.');
+  if (dados.aniversario && !/^\d{2}\/\d{2}$/.test(dados.aniversario)) return erroModal('colMsg', 'Aniversário no formato dia/mês (ex.: 07/12).');
+  chamar('ATL_salvarColega', dados, 'Salvando a ficha…').then(c => {
+    const i = ATL.colegas.findIndex(x => x.id === c.id); if (i >= 0) ATL.colegas[i] = c; else ATL.colegas.push(c);
+    ATL.colegas.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+    desenharAtelie(); aviso('Ficha salva.');
+    if (!ATL_ATUAL) abrirColega(c); else { ATL_ATUAL = c; $('colTitulo').textContent = c.apelido || c.nome; }
+  }).catch(e => erroModal('colMsg', e));
+});
+$('colSituacao').addEventListener('click', () => {
+  if (!ATL_ATUAL) return;
+  const ativo = !ATL_ATUAL.ativo;
+  chamar('ATL_situacao', { id: ATL_ATUAL.id, ativo }, ativo ? 'Reativando…' : 'Inativando…').then(c => {
+    const i = ATL.colegas.findIndex(x => x.id === c.id); if (i >= 0) ATL.colegas[i] = c;
+    desenharAtelie(); fechar('modalColega'); aviso(ativo ? 'Colega reativado.' : 'Colega inativado. A ficha e as fotos continuam guardadas.');
+  }).catch(e => erroModal('colMsg', e));
+});
+function carregarArquivos(){
+  const id = ATL_ATUAL.id;
+  $('colArquivos').innerHTML = '<p class="lgpd">Abrindo as fotos…</p>';
+  chamar('ATL_arquivos', { id }, false).then(r => {
+    if (!ATL_ATUAL || ATL_ATUAL.id !== id) return;
+    $('colPasta').href = r.pasta;
+    $('colArquivos').innerHTML = ATL_TIPOS.map(t => '<section class="atl-grupo"><h4>' + t[1] + ' <span class="button button-ghost atl-enviar" role="button" tabindex="0">Enviar<input type="file" accept="image/*,application/pdf" multiple data-atl-enviar="' + t[0] + '" aria-label="Enviar ' + t[1].toLowerCase() + '"></span></h4>' +
+      (r[t[0]].length ? '<div class="atl-fotos">' + r[t[0]].map(f => '<a class="atl-foto" href="' + esc(f.url) + '" target="_blank" rel="noopener" title="' + esc(f.nome) + '">' +
+        (f.mini ? '<img src="' + esc(f.mini) + '" alt="' + esc(f.nome) + '" loading="lazy">' : '') + '<span>' + esc(f.data) + '</span>' +
+        '<button type="button" data-atl-apagar="' + esc(f.id) + '" aria-label="Mandar para a lixeira">×</button></a>').join('') + '</div>' : '<p class="lgpd" style="margin:0">Nada ainda.</p>') + '</section>').join('');
+  }).catch(e => { $('colArquivos').innerHTML = ''; erroModal('colMsg', e); });
+}
+function lerArquivo(f){ return new Promise((ok, falha) => { const l = new FileReader(); l.onload = () => ok(String(l.result).split(',')[1]); l.onerror = () => falha(new Error('Não consegui ler ' + f.name)); l.readAsDataURL(f); }); }
+document.addEventListener('change', ev => {
+  const inp = ev.target.closest('[data-atl-enviar]'); if (!inp || !ATL_ATUAL) return;
+  const arquivos = [...inp.files]; inp.value = '';
+  const grandes = arquivos.filter(f => f.size > 8 * 1024 * 1024); if (grandes.length) return erroModal('colMsg', 'Arquivo grande demais (até 8 MB): ' + grandes.map(f => f.name).join(', '));
+  let feito = 0;
+  carregando(true, 'Enviando ' + arquivos.length + ' arquivo(s)…');
+  arquivos.reduce((p, f) => p.then(() => lerArquivo(f)).then(b64 => chamar('ATL_enviar', { id: ATL_ATUAL.id, tipo: inp.dataset.atlEnviar, nome: f.name, mime: f.type, base64: b64 }, false)).then(() => { feito++; }), Promise.resolve())
+    .then(() => { aviso(feito + ' arquivo(s) guardado(s) no Drive.'); carregarArquivos(); })
+    .catch(e => { erroModal('colMsg', e); carregarArquivos(); })
+    .finally(() => carregando(false));
+});
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-atl-apagar]'); if (!b) return;
+  ev.preventDefault(); ev.stopPropagation();
+  if (b.dataset.confirmar !== '1') { b.dataset.confirmar = '1'; b.textContent = '?'; b.setAttribute('aria-label', 'Clique de novo para mandar para a lixeira'); aviso('Clique de novo no ? para mandar para a lixeira do Drive.'); return; }
+  chamar('ATL_apagarArquivo', { id: b.dataset.atlApagar }, 'Mandando para a lixeira…').then(() => { aviso('Foi para a lixeira do Drive (dá para recuperar por 30 dias).'); carregarArquivos(); }).catch(e => erroModal('colMsg', e));
+});
+$('atlPedSalvar').addEventListener('click', () => {
+  const d = { colegaId: $('atlPedColega').value, quemPediu: $('atlPedQuem').value.trim(), ocasiao: $('atlPedOcasiao').value.trim(), prazo: $('atlPedPrazo').value, formato: $('atlPedFormato').value, obs: $('atlPedObs').value.trim(), situacao: 'Pedido' };
+  if (!d.colegaId) return aviso('Escolha de quem é a arte.');
+  if (!d.ocasiao) return aviso('Escreva a ocasião.');
+  chamar('ATL_salvarPedido', d, 'Anotando…').then(p => {
+    ATL.pedidos.push(p); ['atlPedQuem', 'atlPedOcasiao', 'atlPedPrazo', 'atlPedObs'].forEach(id => { $(id).value = ''; }); $('atlPedColega').value = '';
+    desenharAtelie(); aviso('Pedido anotado.');
+  }).catch(e => erroModal('atlMsg', e));
+});
+document.addEventListener('change', ev => {
+  const s = ev.target.closest('[data-atl-ped]'); if (!s) return;
+  const p = ATL.pedidos.find(x => x.id === s.dataset.atlPed); if (!p) return;
+  chamar('ATL_salvarPedido', Object.assign({}, p, { situacao: s.value }), false).then(n => { Object.assign(p, n); desenharAtelie(); aviso('Pedido: ' + n.situacao + '.'); }).catch(e => erroModal('atlMsg', e));
+});
+$('atlPromptSalvar').addEventListener('click', () => {
+  chamar('ATL_ajustes', { prompt: $('atlPromptModelo').value }, 'Guardando o modelo…').then(r => { ATL = r; desenharAtelie(); aviso('Modelo do prompt guardado.'); }).catch(e => erroModal('atlMsg', e));
+});
+$('atlPastaSalvar').addEventListener('click', () => {
+  const link = $('atlPastaLink').value.trim(); if (!link) return aviso('Cole o link da pasta.');
+  chamar('ATL_ajustes', { pastaLink: link }, 'Trocando a pasta…').then(r => { ATL = r; $('atlPastaLink').value = ''; desenharAtelie(); aviso('Pronto: o ateliê usa a pasta ' + r.pasta.nome + '.'); }).catch(e => erroModal('atlMsg', e));
 });
 
 /* ================= INÍCIO =================

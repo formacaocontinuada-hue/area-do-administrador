@@ -18,6 +18,11 @@ institucional da administração → "Quem está usando?").
   Os dados vêm do motor (CERTIFICADOS_2026) pelo arquivo `83_PortaAdministrador.gs`, com as
   mesmas funções `ADM_*` de antes. Entrada por código no e-mail da administração do Portal.
   Enquanto `ADM_CONFIG.API` (em `js/config.js`) estiver vazio, a página mostra "em preparação".
+  - **Gerar evento** virou um passo a passo com o Tangará: 1. Lista → 2. Evento → 3. Conferir → 4. Gerar
+    (com resumo antes de gerar). As funções do motor são as mesmas.
+  - **Ateliê dos Colegas** (só a administração): ficha de cada colega para as artes, fotos da pessoa,
+    fotos em grupo e artes prontas no Drive, prompt do chibi pronto para copiar, pedidos de arte e
+    aniversariantes do mês. Dados no motor pelo `84_Atelie.gs` (funções `ATL_*`, já na lista do 83).
 - **`previa.html` — próximas funções (modo teste).** Ilhas, materiais, presenças a conferir,
   regras e modelos, abertura do ano: telas com dados inventados (`js/exemplo.js`), sem planilha.
 

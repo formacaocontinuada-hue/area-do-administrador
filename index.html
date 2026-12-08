@@ -279,6 +279,7 @@
           <button class="aba" type="button" role="tab" data-tela="complemento" id="compAbrir" aria-selected="false">Certificado complementar</button>
           <button class="aba" type="button" role="tab" data-tela="pendentes" aria-selected="false">Não gerados</button>
           <button class="aba" type="button" role="tab" data-tela="emitidos" aria-selected="false">Emitidos e reemissão</button>
+          <button class="aba" type="button" role="tab" data-tela="nomeservidor" aria-controls="ncorPainel" aria-selected="false">Corrigir nome</button>
           <button class="aba" type="button" role="tab" data-tela="pedidos" aria-selected="false">Histórico de pedidos<span class="conta" id="contaPedidos" hidden></span></button>
           <button class="aba" type="button" role="tab" data-tela="equipes" aria-selected="false">Equipes</button>
           <button class="aba" type="button" role="tab" id="qadAba" data-tela="quadroadmin" aria-controls="qadPainel" aria-selected="false">Quadro de servidores</button>
@@ -740,6 +741,40 @@
       </div>
 
       <!-- ============ 5. EQUIPES ============ -->
+      <div data-painel="nomeservidor" id="ncorPainel" hidden>
+        <section class="panel" aria-labelledby="ncorTitulo">
+          <div class="panel-heading"><div><p class="kicker">Cadastro e certificados</p><h2 id="ncorTitulo">Corrigir nome de servidor</h2></div></div>
+          <p>Corrija o nome completo na Base única e reemita os certificados ativos vinculados ao mesmo ID que ainda mostram o nome antigo. Não altera o nome social, a escola, os vínculos nem a carga horária.</p>
+          <form id="ncorBusca" class="barra">
+            <label class="field"><span>Nome e sobrenome ou ID do servidor</span><input id="ncorTermo" maxlength="100" type="search" autocomplete="off"></label>
+            <div class="acoes"><button id="ncorBuscar" class="button button-primary" type="submit">Buscar</button></div>
+          </form>
+          <p class="alert" id="ncorMsg" role="status" aria-live="polite" hidden></p>
+          <form id="ncorFicha" hidden>
+            <div class="barra">
+              <label class="field"><span>Pessoa cadastrada</span><select id="ncorPessoa"></select></label>
+              <label class="field"><span>Nome completo correto</span><input id="ncorNome" type="text" maxlength="120" autocomplete="off"></label>
+            </div>
+            <label class="field"><span>Motivo ou referência da conferência (sem CPF)</span><input id="ncorMotivo" type="text" maxlength="220" autocomplete="off" placeholder="Ex.: grafia conferida no cadastro funcional"></label>
+            <div class="acoes"><button class="button button-ghost" id="ncorVer" type="submit">Conferir nome e certificados</button></div>
+          </form>
+        </section>
+        <section class="panel" id="ncorPrevia" hidden>
+          <h3>Confira antes de aplicar</h3>
+          <p id="ncorResumo"></p>
+          <p class="lgpd" id="ncorDetalhes"></p>
+          <ul id="ncorLista" class="lista"></ul>
+          <label class="marcar"><input type="checkbox" id="ncorReemitir" checked><span>Reemitir todos os certificados aptos com o nome antigo</span></label>
+          <label class="marcar"><input type="checkbox" id="ncorConfirmo"><span>Conferi a pessoa e a grafia oficial do nome.</span></label>
+          <div class="acoes"><button class="button button-primary" id="ncorAplicar" type="button" disabled>Aplicar correção</button></div>
+        </section>
+        <section class="panel" id="ncorProgresso" hidden aria-labelledby="ncorAndamento">
+          <h3 id="ncorAndamento">Resultado</h3>
+          <p role="status" aria-live="polite" id="ncorProgressoTexto"></p>
+          <ul class="lista" id="ncorResultados"></ul>
+        </section>
+      </div>
+
       <div id="qadPainel" data-painel="quadroadmin" hidden>
         <section class="panel" aria-labelledby="qadTitulo">
           <div class="panel-heading"><div><p class="kicker">Gestão de atuação escolar</p><h2 id="qadTitulo">Quadro de servidores</h2></div></div>
@@ -1158,6 +1193,7 @@ function irPara(tela){
   if (tela === 'pedidos') carregarPedidos();
   if (tela === 'equipes' && !EQUIPES) carregarEquipes();
   if (tela === 'quadroadmin') QAD_UI.abrir();
+  if (tela === 'nomeservidor') NCOR_UI.abrir();
   if (tela === 'atividade') carregarAtividade();
   if (tela === 'relescola') RLE_UI.abrir();
   window.scrollTo(0, 0);
@@ -2649,6 +2685,92 @@ const QAD_UI = (function () {
     });
   });
   return {abrir(){versao++;limpar();}};
+})();
+
+const NCOR_UI=(function(){
+  const g=x=>$('ncor'+x);
+  let prev=null,busy=false;
+  const msg=(t,tipo)=>alerta('ncorMsg',t,tipo);
+  const ajuste=()=>{prev=null;g('Previa').hidden=true;g('Confirmo').checked=false;botoes();};
+  function botoes(){
+    ['Buscar','Pessoa','Nome','Motivo','Ver','Confirmo'].forEach(x=>g(x).disabled=busy);
+    g('Reemitir').disabled=busy||!prev||!prev.integrado||!prev.qtd;
+    g('Aplicar').disabled=busy||!prev||!g('Confirmo').checked;
+  }
+  function erro(e){
+    const m=msgErro(e);
+    msg(/Ação desconhecida|Função não instalada/.test(m) ?
+      'A correção de nome ainda não foi ativada no Apps Script do Administrador.' : m,'error');
+  }
+  async function rodar(fn){
+    if(busy)return;
+    busy=true;botoes();msg('');
+    try{await fn();}catch(e){erro(e);}finally{busy=false;botoes();}
+  }
+  function linha(el,t,m){
+    const li=document.createElement('li'),b=document.createElement('div'),titulo=document.createElement('strong'),sub=document.createElement('small');
+    titulo.textContent=t;sub.textContent=m;b.append(titulo,sub);li.append(b);el.append(li);
+  }
+  g('Busca').addEventListener('submit',ev=>{
+    ev.preventDefault();if(busy)return;
+    const termo=g('Termo').value.trim();
+    if(!termo)return msg('Digite nome e sobrenome ou o ID.','error');
+    ajuste();g('Ficha').hidden=true;g('Progresso').hidden=true;
+    rodar(async()=>{
+      const r=await chamar('ADM_quadroBuscar',{termo},'Buscando na Base única…');
+      g('Pessoa').replaceChildren(new Option('Selecione a pessoa',''));
+      r.pessoas.forEach(p=>g('Pessoa').add(new Option(p.nome+' · '+p.id,p.id)));
+      g('Nome').value='';g('Motivo').value='';g('Ficha').hidden=!r.pessoas.length;
+      if(!r.pessoas.length)msg('Nenhuma pessoa ativa encontrada.');else if(r.refine)msg('Há mais de 30 resultados. Digite mais um sobrenome.');
+    });
+  });
+  ['Pessoa','Nome','Motivo'].forEach(x=>g(x).addEventListener('input',ajuste));
+  g('Confirmo').addEventListener('change',botoes);
+  g('Ficha').addEventListener('submit',ev=>{
+    ev.preventDefault();if(busy)return;
+    ajuste();g('Progresso').hidden=true;
+    const q={idServidor:g('Pessoa').value,novoNome:g('Nome').value,motivo:g('Motivo').value};
+    if(!q.idServidor)return msg('Escolha a pessoa pelo ID.','error');
+    rodar(async()=>{
+      const r=await chamar('ADM_nomeConferir',q,'Conferindo nome e certificados ativos…');
+      const qtd=r.certificados.filter(x=>x.emitir).length;
+      prev=Object.assign({},q,{versao:r.versao,integrado:r.integrado,qtd:qtd});
+      g('Resumo').textContent='Base atual: '+r.atual+' → Nome correto: '+r.novo+' ('+r.id+').';
+      g('Detalhes').textContent=[
+        qtd+' certificado(s) ativo(s) elegíveis para reemitir.',
+        r.social?'Nome social preservado: '+r.social+'.':'',
+        r.semVinculo?r.semVinculo+' registro(s) sem ID, com nome parecido, não entram na reemissão automática.':'',
+        !r.integrado?'O ajuste de PDF ainda não foi ativado. Por enquanto, só a correção na Base está disponível.':''
+      ].filter(Boolean).join(' ');
+      g('Lista').replaceChildren();
+      r.certificados.forEach(x=>linha(g('Lista'),x.titulo+' · '+x.id,[x.horas,x.escola,x.motivo].filter(Boolean).join(' · ')));
+      g('Reemitir').checked=!!(qtd&&r.integrado);g('Previa').hidden=false;
+    });
+  });
+  g('Aplicar').addEventListener('click',()=>{
+    if(busy||!prev||!g('Confirmo').checked)return;
+    const q=Object.assign({},prev,{confirmado:true,emite:g('Reemitir').checked&&!g('Reemitir').disabled});
+    ajuste();g('Progresso').hidden=false;g('Resultados').replaceChildren();
+    rodar(async()=>{
+      g('ProgressoTexto').textContent='Aplicando a correção na Base única…';
+      const j=await chamar('ADM_nomeIniciar',q,'Confirmando correção do nome…');
+      linha(g('Resultados'),j.baseAtualizada?'Nome da Base atualizado':'Nome correto já constava da Base',j.nome);
+      if(!j.job){g('ProgressoTexto').textContent='Nenhuma reemissão iniciada.';return;}
+      let sucesso=0,falhas=0;
+      for(let i=0;i<j.total;i++){
+        g('ProgressoTexto').textContent='Processando '+(i+1)+' de '+j.total+' certificados. Mantenha esta página aberta.';
+        const r=await chamar('ADM_nomeProximo',{job:j.job},false);
+        if(r.item){
+          if(r.item.ok){sucesso++;linha(g('Resultados'),r.item.antigo+' → '+r.item.novo,'Substituído com o nome correto.');}
+          else{falhas++;linha(g('Resultados'),r.item.antigo+' precisa de conferência',r.item.mensagem);}
+        }
+        if(r.interrompido){g('ProgressoTexto').textContent='Processamento interrompido. Confira o registro apontado antes de tentar de novo.';return;}
+        if(r.fim)break;
+      }
+      g('ProgressoTexto').textContent=sucesso+' reemitido(s); '+falhas+' precisa(m) de conferência.';
+    });
+  });
+  return {abrir(){if(!busy)botoes();}};
 })();
 
 SESSAO = lerLocal();

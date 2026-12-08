@@ -1,9 +1,12 @@
 /*
-  CONFIGURAÇÃO — endereço do Apps Script (App da Web) que guarda os dados.
-  Vazio = modo teste, com os dados de exemplo de js/exemplo.js.
-  A Área do Administrador fica em modo teste até o Apps Script ganhar as funções
-  administrativas (lista no README). Primeiro as telas, depois o back end.
+  CONFIGURAÇÃO
+  ADM_CONFIG.API: endereço do App da Web do motor (CERTIFICADOS_2026), arquivo 83_PortaAdministrador.gs.
+    Vazio = a Área do Administrador mostra "em preparação" e o link da prévia.
+  AF_CONFIG.API: fica sempre vazio — a prévia (previa.html) roda só com dados inventados.
 */
+window.ADM_CONFIG = {
+  API: ''
+};
 window.AF_CONFIG = {
   API: ''
 };

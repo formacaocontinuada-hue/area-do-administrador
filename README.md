@@ -10,14 +10,18 @@ Mesmo padrão das outras áreas: menu ☰ do Portal, cartões no Início, caminh
 "Início › ..." com Voltar em toda tela, e a mesma entrada (código no e-mail
 institucional da administração → "Quem está usando?").
 
-## Situação
+## Situação (07/12/2026)
 
-- **Só telas, em modo teste.** `js/config.js` está com `API: ''`: os dados são
-  inventados (`js/exemplo.js`) e as ações mudam só a memória da página. Nada vai para a planilha.
-- Com o endereço do Apps Script preenchido, a área fica **fechada** até o Apps Script
-  ganhar as funções administrativas abaixo.
+- **`index.html` — a Área do Administrador de verdade.** É a tela que antes ficava no
+  Apps Script (Caixa de entrada, Visão geral e fila, Gerar evento, Não gerados, Emitidos e
+  reemissão, Histórico de pedidos, Equipes, Atividade, Relatório da escola), agora no GitHub.
+  Os dados vêm do motor (CERTIFICADOS_2026) pelo arquivo `83_PortaAdministrador.gs`, com as
+  mesmas funções `ADM_*` de antes. Entrada por código no e-mail da administração do Portal.
+  Enquanto `ADM_CONFIG.API` (em `js/config.js`) estiver vazio, a página mostra "em preparação".
+- **`previa.html` — próximas funções (modo teste).** Ilhas, materiais, presenças a conferir,
+  regras e modelos, abertura do ano: telas com dados inventados (`js/exemplo.js`), sem planilha.
 
-## O que o Apps Script vai precisar (próxima etapa)
+## O que o Apps Script vai precisar para a prévia (próxima etapa)
 
 Cada chamada confere no servidor quem está entrando e a permissão; o nome escolhido
 no aparelho não serve de prova. Toda mudança grava quem, quando, motivo, antes e depois

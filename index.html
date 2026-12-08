@@ -6,24 +6,176 @@
 <title>Área do Administrador | Portal SEMEC</title>
 <meta name="description" content="Área de administração da formação continuada da Rede Municipal de Ensino de Tangará da Serra.">
 <script src="js/manutencao.js"></script>
-<script>
-  // O visual vem do Portal (um só padrão). No GitHub Pages o Portal fica na pasta ao lado.
-  window.PORTAL = location.hostname.endsWith('github.io') ? '../portalsemec_tgamt/' : 'portal/';
-  document.write('<link rel="stylesheet" href="' + window.PORTAL + 'css/portal.css">');
-  document.write('<link rel="icon" href="' + window.PORTAL + 'assets/marca/emblema-portal-semec.webp" type="image/webp">');
-</script>
+<link rel="icon" href="https://formacaocontinuada-hue.github.io/portalsemec_tgamt/assets/marca/emblema-portal-semec.webp" type="image/webp">
+<!-- Mesmo CSS do Portal: o visual vem de um lugar só. -->
+<link rel="stylesheet" href="https://formacaocontinuada-hue.github.io/portalsemec_tgamt/css/portal.css">
 <link rel="stylesheet" href="css/area.css">
+<style>
+  /* Entrada por código (igual às outras áreas) */
+  body.auth-page .topbar, body.auth-page .sidebar, body.auth-page .backdrop { display: none !important; }
+  #entrada[hidden] { display: none !important; }
+  /* Só o que esta área tem de próprio; o resto é o padrão do Portal. */
+  #area { display: grid; gap: 18px; }
+  #area .summary-strip { --summary-columns: 4; }
+  .abas { display: flex; flex-wrap: wrap; gap: 8px; }
+  .aba { min-height: var(--control-height); border: 1px solid rgba(6, 42, 90, 0.18); border-radius: var(--radius);
+    background: var(--surface); padding: 0 16px; color: var(--navy); font: inherit; font-size: 0.9rem; font-weight: 900; cursor: pointer; }
+  .aba[aria-selected="true"] { border-color: var(--navy); background: var(--navy); color: var(--surface); }
+  .aba .conta { display: inline-block; min-width: 22px; margin-left: 6px; border-radius: 999px; background: #c62828; padding: 1px 7px; color: #fff; font-size: 0.78rem; }
+  .barra { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 10px; }
+  .barra .field { flex: 1 1 240px; }
+  .barra .acoes { display: flex; flex-wrap: wrap; gap: 10px; }
+  .fila-estado { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .fila-estado p { margin: 0; color: var(--text-body); }
+
+  .lista { list-style: none; margin: 0; padding: 0; }
+  .lista li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; align-items: start;
+    padding: 14px 2px; border-bottom: 1px solid var(--line); }
+  .lista li:last-child { border-bottom: 0; }
+  .lista strong { display: block; color: var(--text); }
+  .lista small { display: block; color: var(--muted); font-size: 0.86rem; }
+  .lista .motivo { margin-top: 6px; color: var(--text-body); font-size: 0.9rem; }
+  .lista .detalhe { margin-top: 4px; color: var(--muted); font-size: 0.82rem; overflow-wrap: anywhere; }
+  .lista .nota-pedido { margin-top: 8px; border-left: 3px solid #b26a00; background: #fff8e6; padding: 6px 10px; color: var(--text-body); font-size: 0.86rem; }
+  .lado { display: grid; gap: 8px; justify-items: end; min-width: 0; max-width: 100%; }
+  .acoes-linha .button { white-space: normal; text-align: left; max-width: 100%; }
+  /* Não gerados: texto em cima, botões embaixo (nomes longos nas sugestões
+     espremiam a coluna do texto, uma letra por linha — 18/11/2026). */
+  .lista-pend li { grid-template-columns: minmax(0, 1fr); }
+  .lista-pend .lado { justify-items: start; }
+  .lista-pend .acoes-linha { justify-content: flex-start; }
+  .sug-varredura { margin-top: 8px; border-left: 3px solid var(--navy); background: var(--blue-soft); padding: 8px 10px;
+    color: var(--text-body); font-size: 0.88rem; overflow-wrap: anywhere; }
+  .sug-varredura b { color: var(--navy); }
+  .acoes-linha { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+  .acoes-linha .button { min-height: 38px; padding: 0 14px; font-size: 0.88rem; }
+  .numeros { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; color: var(--text-body); font-size: 0.86rem; }
+  .numeros b { color: var(--navy); }
+  .lgpd { margin: 10px 0 0; color: var(--muted); font-size: 0.86rem; }
+  .confirma-pessoa { border-radius: var(--radius); background: var(--blue-soft); padding: 12px 14px; color: var(--navy); }
+  .escolhas { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+  .escolhas li { border-bottom: 1px solid var(--line); }
+  .escolhas li:last-child { border-bottom: 0; }
+  .escolhas label { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; padding: 10px 12px; cursor: pointer; }
+  .escolhas input { margin-top: 4px; }
+  .escolhas small { grid-column: 2; color: var(--muted); font-size: 0.82rem; }
+  .escolhas .vazio { padding: 12px; color: var(--muted); }
+  .modal-panel { display: grid; gap: 12px; }
+  .marcar { display: flex; gap: 10px; align-items: flex-start; color: var(--text-body); }
+  .marcar input { margin-top: 4px; }
+  .aviso-verso { margin: 0; color: var(--muted); font-size: 0.84rem; }
+  .presencas { border: 1px solid var(--line, #d9e2ec); border-radius: 12px; padding: 12px 14px; margin: 0 0 12px; display: grid; gap: 10px; }
+  .presencas legend { font-weight: 700; padding: 0 6px; }
+  .pres-grupo strong { display: block; font-size: 0.86rem; margin-bottom: 6px; }
+  .pres-itens { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 10px; }
+  .pres-item { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line, #d9e2ec); cursor: pointer; }
+  .pres-item input { width: 20px; height: 20px; flex: none; }
+  .pres-item small { color: var(--muted); white-space: nowrap; }
+  /* O e-mail longo da conta empurrava a página para o lado (rolagem horizontal, 23/11/2026). */
+  .topbar .user-summary { min-width: 0; max-width: 45%; }
+  .topbar .user-summary > div { min-width: 0; }
+  .topbar .user-summary span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 640px) { .topbar .user-summary span { display: none; } }
+  .pres-item:has(input:checked) { background: #e8f5e9; border-color: #1b5e20; }
+  .pres-total { margin: 0; font-size: 1rem; }
+  .atalhos { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+  .atalhos a { display: block; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 12px 14px;
+    color: var(--navy); font-weight: 800; text-decoration: none; }
+  .atalhos a small { display: block; color: var(--muted); font-weight: 400; font-size: 0.82rem; }
+  .atalhos a:hover { border-color: var(--navy); }
+  .progresso { height: 8px; border-radius: 999px; background: var(--blue-soft); overflow: hidden; }
+  .progresso span { display: block; height: 100%; background: var(--navy); width: 0; transition: width .3s; }
+
+  /* Caixa de entrada (19/11/2026) */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip-btn { min-height: 36px; border: 1px solid rgba(6, 42, 90, 0.18); border-radius: 999px; background: var(--surface);
+    padding: 0 14px; color: var(--navy); font: inherit; font-size: 0.86rem; font-weight: 800; cursor: pointer; }
+  .chip-btn[aria-pressed="true"] { border-color: var(--navy); background: var(--navy); color: #fff; }
+  .cx-lista { display: grid; gap: 10px; margin-top: 12px; }
+  .cx-item { display: grid; grid-template-columns: 6px minmax(0, 1fr) auto; gap: 4px 14px; align-items: center;
+    border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 12px 14px 12px 0; overflow: hidden; }
+  .cx-item::before { content: ""; align-self: stretch; border-radius: 0 4px 4px 0; background: var(--blue); }
+  .cx-item.correcao::before { background: #b26a00; }
+  .cx-item.evento::before { background: #1a8c63; }
+  .cx-item.pendente::before { background: #c33b3b; }
+  .cx-item strong { display: block; color: var(--text); overflow-wrap: anywhere; }
+  .cx-item small { display: block; color: var(--muted); font-size: 0.84rem; overflow-wrap: anywhere; }
+  .cx-item .desc { margin-top: 4px; color: var(--text-body); font-size: 0.88rem; overflow-wrap: anywhere; }
+  .cx-tag { display: inline-block; margin-bottom: 2px; color: var(--gold-label); font-size: 0.74rem; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; }
+  @media (max-width: 640px) { .cx-item { grid-template-columns: 6px minmax(0, 1fr); } .cx-item > .lado { grid-column: 2; justify-items: start; } }
+  #modalFicha .modal-panel { width: min(100%, 980px); max-height: 94vh; }
+  .fc-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 760px) { .fc-grade { grid-template-columns: minmax(0, 1fr); } }
+  .fc-caixa { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; min-width: 0; }
+  .fc-caixa h3 { margin: 0 0 6px; color: var(--navy); font-size: 0.86rem; letter-spacing: .03em; text-transform: uppercase; }
+  .fc-caixa dl { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 3px 10px; margin: 0; font-size: 0.88rem; }
+  .fc-caixa dt { color: var(--muted); }
+  .fc-caixa dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
+  .fc-caixa.pedido { background: #fff8e6; border-color: rgba(178, 106, 0, 0.35); }
+  .fc-caixa.vazia { color: var(--muted); font-size: 0.88rem; }
+  .fc-diferente { color: #9b1c1c; font-weight: 800; }
+  .fc-correcao { display: grid; gap: 10px; border: 2px solid var(--navy); border-radius: var(--radius); padding: 12px 14px; }
+  .fc-correcao h3 { margin: 0; color: var(--navy); font-size: 1rem; }
+  .fc-resultado[hidden], .fc-acoes[hidden], .fc-acoes [hidden], #fcNaoProcede[hidden] { display: none; }
+  .fc-resultado { display: grid; gap: 10px; justify-items: start; border-radius: var(--radius); background: #e6f4ea; padding: 14px; color: #1e5b34; }
+  .fc-resultado.erro { background: #fff8e6; color: #7a5300; }
+  .fc-resultado strong { font-size: 1.05rem; }
+  .fc-acoes { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; }
+  .fc-acoes > div { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  .ev-passo { margin: 18px 0 8px; color: var(--navy); font-size: 1rem; }
+  .opcoes-destino { display: grid; gap: 8px; margin: 0 0 12px; }
+  .caixa-info { display: grid; gap: 8px; margin: 0 0 12px; padding: 12px 14px; border-radius: var(--radius); background: var(--blue-soft); color: var(--text-body); font-size: 0.92rem; }
+  body.perfil-formador .abas, body.perfil-formador [data-so-admin] { display: none !important; }
+  body:not(.perfil-formador) [data-so-formador] { display: none !important; }
+  [data-so-proprio][hidden], [data-so-etapa1][hidden], [data-so-formador][hidden], #evProvaBox[hidden], #evProvaAbrir[hidden] { display: none !important; }
+  .ev-passo:first-of-type { margin-top: 4px; }
+
+  .tabela-at { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  .tabela-at th, .tabela-at td { padding: 7px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; color: var(--text-body); }
+  .tabela-at th { color: var(--navy); white-space: nowrap; }
+  .tabela-at td small { display: block; color: var(--muted); overflow-wrap: anywhere; }
+  .tabela-at tr[data-atconta] { cursor: pointer; }
+  .tabela-at tr[data-atconta]:hover td { background: var(--blue-soft); }
+  .carregando { position: fixed; inset: 0; z-index: 90; display: none; place-items: center; background: rgba(243, 248, 254, 0.8); }
+  .carregando.mostra { display: grid; }
+  .carregando p { margin: 0; color: var(--navy); font-weight: 700; }
+  .aviso-rapido { position: fixed; left: 50%; bottom: 22px; z-index: 95; max-width: 90vw; transform: translateX(-50%);
+    border-radius: 999px; background: var(--navy); padding: 12px 20px; color: #fff; font-weight: 700; }
+  @media (max-width: 640px) {
+    .lista li { grid-template-columns: 1fr; }
+    .lado { justify-items: start; }
+    .acoes-linha { justify-content: flex-start; }
+  }
+  /* Relatório da escola (01/12/2026) */
+  .rle-barra { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+  .rle-barra .field { flex: 1 1 260px; min-width: 0; }
+  .rle-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .rle-card { padding: 12px 14px; border-radius: 12px; background: var(--blue-soft, #eef4fb); }
+  .rle-card b { display: block; font-size: 1.45rem; color: var(--navy, #092e5e); }
+  .rle-card span { font-size: .85rem; font-weight: 700; color: var(--muted, #5b6b80); }
+  .rle-wrap { overflow-x: auto; border: 1px solid var(--line, #dde5ee); border-radius: 12px; max-width: 100%; }
+  .rle-tab { width: 100%; border-collapse: collapse; font-size: .86rem; }
+  .rle-tab th, .rle-tab td { padding: 7px 9px; border-bottom: 1px solid var(--line, #e3ebf3); text-align: left; vertical-align: top; }
+  .rle-tab th { background: var(--blue-soft, #eef4fb); color: var(--navy, #092e5e); white-space: nowrap; }
+  .rle-tab .c { text-align: center; }
+  .rle-tab tr.rle-al td { background: #fff8e6; }
+  .rle-sim { color: #17623a; font-weight: 800; } .rle-nao { color: #9aa9bb; }
+  .rle-av { display: block; color: #8a5a00; font-size: .8rem; font-weight: 700; }
+  .rle-leg { color: var(--muted, #5b6b80); font-size: .84rem; margin: 6px 0 0; }
+  .rle-incluir { min-height: 32px; padding: 0 10px; font-size: .8rem; }
+  .rle-vazio { padding: 16px; border: 1px dashed var(--line, #c9d7e6); border-radius: 12px; color: var(--muted, #5b6b80); text-align: center; }
+</style>
 </head>
 <body>
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
-  <!-- Menu lateral (o mesmo do Portal): abre pelo botão ☰ -->
-  <aside class="sidebar" id="menu-lateral" aria-label="Menu principal" inert>
+  <aside class="sidebar" id="menu-lateral" aria-label="Menu principal">
     <div class="sidebar-brand">
-      <img id="marcaMenu" alt="">
+      <img src="https://formacaocontinuada-hue.github.io/portalsemec_tgamt/assets/marca/emblema-portal-semec.webp" alt="">
       <div>
         <strong>Portal SEMEC</strong>
-        <span>Área do Administrador</span>
+        <span>Administração</span>
       </div>
     </div>
     <button class="sidebar-close" type="button" aria-label="Fechar menu" data-menu-close>
@@ -32,73 +184,1918 @@
     <nav class="nav">
       <div class="nav-group">
         <p>Principal</p>
-        <a href="#/inicio" data-lugar="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Início</a>
-        <a href="#/presencas" data-lugar="presencas"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 14h2M14 18h2M18 18h2v2"/></svg>Presenças a conferir</a>
-        <a href="#/correcoes" data-lugar="correcoes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"/><path d="m9 10 2 2 4-4"/></svg>Correções</a>
-        <a href="#/certificados" data-lugar="certificados"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M9 16l2 2 4-4"/></svg>Certificados</a>
-        <a href="#/materiais" data-lugar="materiais"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg>Pedidos de material</a>
-      </div>
-      <div class="nav-group">
-        <p>Rede</p>
-        <a href="#/ilhas" data-lugar="ilhas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.5 2.5 13.5 0 16M12 4c-2.5 2.5-2.5 13.5 0 16"/></svg>Ilhas formativas</a>
-        <a href="#/equipe" data-lugar="equipe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2.5 20c0-3 2.5-5.5 5.5-5.5s5.5 2.5 5.5 5.5M10.5 20c0-3 2.5-5.5 5.5-5.5s5.5 2.5 5.5 5.5"/></svg>Equipe e permissões</a>
-        <a href="#/formacoes" data-lugar="formacoes"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Formações</a>
-        <a href="#/eventos" data-lugar="eventos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8-4.3-4.1 5.9-.9z"/></svg>Eventos</a>
-      </div>
-      <div class="nav-group">
-        <p>Regras e ano</p>
-        <a href="#/regras" data-lugar="regras"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Regras e modelos</a>
-        <a href="#/auditoria" data-lugar="auditoria"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4M12 8v4l3 2"/></svg>Histórico de alterações</a>
-        <a href="#/ano" data-lugar="ano"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>Abrir o novo ano</a>
+        <a href="#conteudo" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 3 8.4 7 10 4-1.6 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>Área do Administrador</a>
+        <a href="previa.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h6"/></svg>Próximas funções (prévia)</a>
       </div>
       <div class="nav-group">
         <p>Outras áreas</p>
-        <a id="linkFormador" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5M16 4.5a3.5 3.5 0 0 1 0 7M18 13.7c2 .9 3.5 3 3.5 6.3"/></svg>Área do Formador</a>
-        <a id="linkEscola" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Área da Escola</a>
-        <a id="linkQuadro" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.5-1.5 1.7-2.3 3-2.3s2.5.8 3 2.3M14 10h4M14 13h4"/></svg>Quadro de servidores</a>
-        <a id="linkCentral" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Central de Certificados</a>
+        <a href="https://formacaocontinuada-hue.github.io/area-do-formador/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5M16 4.5a3.5 3.5 0 0 1 0 7M18 13.7c2 .9 3.5 3 3.5 6.3"/></svg>Área do Formador</a>
+        <a href="https://formacaocontinuada-hue.github.io/area-da-escola/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Área da Escola</a>
+        <a href="https://formacaocontinuada-hue.github.io/quadro-de-servidores/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.5-1.5 1.7-2.3 3-2.3s2.5.8 3 2.3M14 10h4M14 13h4"/></svg>Quadro de servidores</a>
+        <a href="https://formacaocontinuada-hue.github.io/central-certificados-semec/validar-certificado.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Validar certificado</a>
+        <a href="https://formacaocontinuada-hue.github.io/portalsemec_tgamt/semec.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11M10 21v-5h4v5"/></svg>Área da SEMEC</a>
+      </div>
+      <div class="nav-group">
+        <p>Funções adicionais</p>
+        <a href="https://formacaocontinuada-hue.github.io/calculadora-etapa1/?de=semec"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>Calculadora da Etapa I</a>
+        <a href="https://formacaocontinuada-hue.github.io/tangara-sorteia/?de=semec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M10 7v10"/></svg>Tangará Sorteia</a>
       </div>
       <div class="nav-group">
         <p>Conta</p>
-        <button type="button" data-acao="trocar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>Trocar de pessoa</button>
-        <button type="button" data-acao="sairAparelho"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0"/></svg>Sair deste aparelho</button>
-        <a id="linkPortal" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Página inicial do Portal</a>
+        <button type="button" id="btnTrocarPessoa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>Trocar de pessoa</button>
+        <button type="button" id="btnSair"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0"/></svg>Sair deste aparelho</button>
+        <a href="https://formacaocontinuada-hue.github.io/portalsemec_tgamt/index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Página inicial do Portal</a>
       </div>
     </nav>
   </aside>
   <button class="backdrop" type="button" aria-label="Fechar menu" data-menu-close hidden></button>
 
-  <header class="topbar" id="topo" hidden>
+  <header class="topbar">
     <div class="topbar-left">
       <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-lateral">
         <span></span><span></span><span></span>
       </button>
       <div>
-        <p>Portal SEMEC / Área do Administrador</p>
-        <h1 id="tituloTela">Início</h1>
+        <p id="topoCaminho">Portal SEMEC / Administração</p>
+        <h1 id="topoTitulo">Área do Administrador</h1>
       </div>
     </div>
-    <a class="user-summary af-quem" href="#/inicio" aria-label="Quem está usando">
-      <span class="af-ini" id="quemIni"></span>
+    <div class="user-summary" id="usuario" hidden>
+      <img id="usuarioIcone" src="https://formacaocontinuada-hue.github.io/portalsemec_tgamt/assets/marca/brasao-tangara.webp" alt="">
       <div>
-        <strong id="quemNome"></strong>
-        <span id="quemIlha">Administração</span>
+        <strong id="usuarioPerfil">Administração</strong>
+        <span id="usuarioConta"></span>
       </div>
-    </a>
+    </div>
   </header>
 
-  <main class="main" id="conteudo" tabindex="-1">
-    <div class="content" id="tela"></div>
+  <main class="main" id="conteudo">
+    <div class="content">
+
+      <div id="entrada" hidden></div>
+
+      <div id="area" hidden>
+        <div class="abas" role="tablist" aria-label="Seções">
+          <button class="aba" type="button" role="tab" data-tela="caixa" aria-selected="true">Caixa de entrada<span class="conta" id="contaCaixa" hidden></span></button>
+          <button class="aba" type="button" role="tab" data-tela="geral" aria-selected="false">Visão geral e fila</button>
+          <button class="aba" type="button" role="tab" data-tela="evento" aria-selected="false">Gerar evento</button>
+          <button class="aba" type="button" role="tab" data-tela="pendentes" aria-selected="false">Não gerados</button>
+          <button class="aba" type="button" role="tab" data-tela="emitidos" aria-selected="false">Emitidos e reemissão</button>
+          <button class="aba" type="button" role="tab" data-tela="pedidos" aria-selected="false">Histórico de pedidos<span class="conta" id="contaPedidos" hidden></span></button>
+          <button class="aba" type="button" role="tab" data-tela="equipes" aria-selected="false">Equipes</button>
+          <button class="aba" type="button" role="tab" data-tela="atividade" aria-selected="false">Atividade</button>
+          <button class="aba" type="button" role="tab" data-tela="relescola" aria-selected="false">Relatório da escola</button>
+        </div>
+
+        <!-- ============ 0. CAIXA DE ENTRADA (19/11/2026) ============ -->
+        <div data-painel="caixa" style="display:grid;gap:18px">
+          <section class="summary-strip" aria-label="O que está esperando">
+            <div class="summary-item"><strong id="cxNCorr">–</strong><span>Correções pedidas</span></div>
+            <div class="summary-item"><strong id="cxNEv">–</strong><span>Pedidos de evento</span></div>
+            <div class="summary-item"><strong id="cxNPend">–</strong><span>Não gerados</span></div>
+            <div class="summary-item"><strong id="cxFila">–</strong><span>Fila de emissão</span></div>
+          </section>
+          <section class="panel" aria-labelledby="tituloCaixa">
+            <div class="panel-heading">
+              <div>
+                <p class="kicker">Tudo o que precisa de resposta</p>
+                <h2 id="tituloCaixa">Caixa de entrada</h2>
+              </div>
+            </div>
+            <div class="barra" style="margin-bottom:0">
+              <div class="chips" role="group" aria-label="Mostrar">
+                <button class="chip-btn" type="button" data-cx="tudo" aria-pressed="true">Tudo</button>
+                <button class="chip-btn" type="button" data-cx="correcao" aria-pressed="false">Correções</button>
+                <button class="chip-btn" type="button" data-cx="evento" aria-pressed="false">Pedidos de evento</button>
+                <button class="chip-btn" type="button" data-cx="pendente" aria-pressed="false">Não gerados</button>
+                <button class="chip-btn" type="button" data-cx="evform" aria-pressed="false">Eventos de formadores</button>
+              </div>
+              <label class="field" style="flex:1 1 220px"><span>Procurar</span><input id="cxBusca" type="search" maxlength="80" autocomplete="off" placeholder="Nome, formação ou formadora"></label>
+              <div class="acoes"><button class="button button-ghost" type="button" id="cxAtualizar">Atualizar</button></div>
+            </div>
+            <p class="alert" id="cxStatus" hidden></p>
+            <div class="cx-lista" id="cxLista"></div>
+            <div class="empty" id="cxVazio" hidden><strong>Nada esperando por aqui</strong><span>Quando chegar um pedido, ele aparece nesta lista.</span></div>
+            <p class="lgpd">"Aprovar e gerar agora" grava a correção, gera o certificado só daquela pessoa e responde à formadora. O CPF não aparece inteiro.</p>
+          </section>
+        </div>
+
+        <!-- ============ 1. VISÃO GERAL ============ -->
+        <div data-painel="geral" hidden style="display:grid;gap:18px">
+          <section class="summary-strip" aria-label="Resumo">
+            <div class="summary-item"><strong id="tEmitidos">–</strong><span>Emitidos</span></div>
+            <div class="summary-item"><strong id="tFaltam">–</strong><span>Aguardando a fila</span></div>
+            <div class="summary-item"><strong id="tPendentes">–</strong><span>Não gerados</span></div>
+            <div class="summary-item"><strong id="tPedidos">–</strong><span>Pedidos abertos</span></div>
+          </section>
+
+          <section class="panel" aria-labelledby="tituloFila">
+            <div class="panel-heading">
+              <div>
+                <p class="kicker">Fila de emissão</p>
+                <h2 id="tituloFila">Geração dos certificados</h2>
+              </div>
+            </div>
+            <div class="fila-estado">
+              <p>Estado: <span class="pill" id="filaEstado">–</span> <span id="filaInfo"></span></p>
+              <div class="barra" style="margin:0">
+                <div class="acoes">
+                  <button class="button button-primary" type="button" id="btnIniciar">Iniciar / retomar</button>
+                  <button class="button button-ghost" type="button" id="btnPausar">Pausar</button>
+                  <button class="button button-ghost" type="button" id="btnAtualizar">Atualizar</button>
+                </div>
+              </div>
+            </div>
+            <ul class="lista" id="listaFormacoes"></ul>
+          </section>
+
+          <section class="panel" aria-labelledby="tituloAtalhos">
+            <div class="panel-heading">
+              <div>
+                <p class="kicker">Todas as áreas</p>
+                <h2 id="tituloAtalhos">Atalhos</h2>
+              </div>
+            </div>
+            <div class="atalhos" id="atalhos"></div>
+          </section>
+        </div>
+
+        <!-- ============ GERAR EVENTO (19/11/2026) ============ -->
+        <div data-painel="evento" hidden style="display:grid;gap:18px">
+          <section class="panel" aria-labelledby="tituloEv">
+            <div class="panel-heading">
+              <div>
+                <p class="kicker" id="evKicker">Gerador simples, com os modelos que já existem</p>
+                <h2 id="tituloEv">Gerar certificado de um evento</h2>
+              </div>
+            </div>
+            <div class="caixa-info" id="evInfoFormador" hidden>
+              <span>Em 3 passos: cole o link da lista de presença, preencha o evento e confira quem recebe. Antes de liberar, sai <b>1 certificado de prova</b> para você conferir.</span>
+              <span>Evento que <b>entra na Etapa I</b> (sem certificado próprio): escolha essa opção no passo 2 e as presenças vão para a lista da Etapa I.</span>
+            </div>
+            <p class="alert" id="evOrigem" hidden></p>
+            <h3 class="ev-passo">1. Lista de presença</h3>
+            <div class="barra">
+              <label class="field"><span>Link da planilha de respostas</span><input id="evLink" type="url" maxlength="500" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/d/..."></label>
+              <div class="acoes"><button class="button button-ghost" type="button" id="evLer">Ler a lista</button></div>
+            </div>
+            <div id="evColunas" hidden>
+              <div class="barra">
+                <label class="field"><span>Aba</span><select id="evAba"></select></label>
+                <label class="field"><span>Coluna do nome</span><select id="evColNome"></select></label>
+                <label class="field"><span>Coluna do CPF</span><select id="evColCpf"></select></label>
+                <label class="field"><span>Coluna da unidade</span><select id="evColEscola"></select></label>
+              </div>
+              <p class="lgpd" id="evInfoLista" style="margin-top:0"></p>
+            </div>
+
+            <h3 class="ev-passo">2. O evento</h3>
+            <div class="opcoes-destino" role="radiogroup" aria-label="Certificado">
+              <label class="marcar"><input type="radio" name="evDestino" value="PROPRIO" checked><span><b>Tem certificado próprio</b> (palestra, seminário, oficina…)</span></label>
+              <label class="marcar"><input type="radio" name="evDestino" value="ETAPA1"><span><b>Entra na Etapa I</b> (sem certificado próprio: as horas vão para o certificado da Formação em Rede)</span></label>
+            </div>
+            <div class="barra">
+              <label class="field"><span id="evNomeRotulo">Nome do evento</span><input id="evNome" type="text" maxlength="150" autocomplete="off" placeholder="Ex.: Palestra Setembro Amarelo"></label>
+              <label class="field" data-so-proprio><span>Título no certificado (vazio = igual ao nome)</span><input id="evTitulo" type="text" maxlength="150" autocomplete="off"></label>
+            </div>
+            <div class="barra">
+              <label class="field" data-so-proprio><span>Tipo</span><select id="evTipo"></select></label>
+              <label class="field" data-so-etapa1 hidden><span>Turno</span><select id="evTurno"><option value="">Escolha</option><option value="MANHA">Manhã</option><option value="TARDE">Tarde</option><option value="NOITE">Noite</option></select></label>
+              <label class="field"><span>Data</span><input id="evData" type="date"></label>
+              <label class="field"><span>Carga horária (h)</span><input id="evCh" type="text" inputmode="decimal" maxlength="6" autocomplete="off"></label>
+              <label class="field" data-so-proprio><span>Modalidade</span><select id="evModalidade"></select></label>
+            </div>
+            <div class="barra">
+              <label class="field"><span>Quem ministrou</span><input id="evPalestrante" type="text" maxlength="150" autocomplete="off"></label>
+              <label class="field" data-so-proprio><span>Local</span><input id="evLocal" type="text" maxlength="150" autocomplete="off"></label>
+              <label class="field" data-so-proprio><span>Público</span><input id="evPublico" type="text" maxlength="200" autocomplete="off"></label>
+            </div>
+            <div class="barra" data-so-admin data-so-proprio>
+              <label class="field"><span>Modelo do certificado</span><select id="evModelo"><option value="">Modelo padrão das palestras</option><option value="OUTRO">Outro modelo (link do Google Slides)</option></select></label>
+              <label class="field" id="evModeloLinkCampo" hidden><span>Link do modelo (Slides)</span><input id="evModeloLink" type="url" maxlength="300" autocomplete="off"></label>
+            </div>
+
+            <h3 class="ev-passo">3. Conferir com a Base</h3>
+            <div class="barra"><div class="acoes"><button class="button button-ghost" type="button" id="evSimular">Conferir quem vai receber</button></div></div>
+            <div id="evResultado" hidden>
+              <section class="summary-strip" aria-label="Resultado da conferência" style="margin-bottom:10px">
+                <div class="summary-item"><strong id="evNServ">–</strong><span>Servidores (recebem)</span></div>
+                <div class="summary-item"><strong id="evNExt">–</strong><span>Público externo (recebe)</span></div>
+                <div class="summary-item"><strong id="evNPend">–</strong><span>Pendentes</span></div>
+                <div class="summary-item"><strong id="evNDup">–</strong><span>Repetidos na lista</span></div>
+              </section>
+              <ul class="lista" id="evPendentes"></ul>
+              <p class="lgpd" id="evNotaPend">Os pendentes não travam o evento: depois de criado, eles aparecem em "Não gerados" para você resolver.</p>
+            </div>
+
+            <h3 class="ev-passo">4. Gerar</h3>
+            <label class="marcar" data-so-admin data-so-proprio><input type="checkbox" id="evIniciar" checked><span>Começar a gerar agora (inicia a fila)</span></label>
+            <div id="evMsg"></div>
+            <div class="barra"><div class="acoes">
+              <button class="button button-primary" type="button" id="evCriar" data-so-admin data-so-proprio>Criar o evento e gerar os certificados</button>
+              <button class="button button-primary" type="button" id="evProva" data-so-formador data-so-proprio hidden>Criar e gerar 1 certificado de prova</button>
+              <button class="button button-primary" type="button" id="evEtapa1" data-so-etapa1 hidden>Lançar as presenças na Etapa I</button>
+            </div></div>
+            <div class="caixa-info" id="evProvaBox" hidden>
+              <span id="evProvaTxt"></span>
+              <div class="acoes" style="display:flex;flex-wrap:wrap;gap:10px">
+                <button class="button button-ghost" type="button" id="evProvaAbrir">Abrir a prova</button>
+                <button class="button button-primary" type="button" id="evLiberar">Está certo: gerar todos</button>
+                <button class="button button-ghost" type="button" id="evDescartar">Descartar e corrigir</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ============ 2. NÃO GERADOS ============ -->
+        <div data-painel="pendentes" hidden style="display:grid;gap:18px">
+          <section class="panel" aria-labelledby="tituloPend">
+            <div class="panel-heading">
+              <div>
+                <p class="kicker">Não gerados</p>
+                <h2 id="tituloPend">Escolha a formação</h2>
+              </div>
+            </div>
+            <div class="barra">
+              <label class="field"><span>Formação</span><select id="pendAba"></select></label>
+              <label class="field"><span>Motivo</span><select id="pendMotivo"><option value="">Todos</option></select></label>
+              <label class="field"><span>Procurar</span><input id="pendFiltro" type="search" maxlength="80" autocomplete="off" placeholder="Nome ou unidade"></label>
+            </div>
+            <div class="barra">
+              <div class="acoes">
+                <button class="button button-primary" type="button" id="btnPendFila">Mandar esta formação para a fila</button>
+              </div>
+            </div>
+            <p class="alert" id="pendStatus" hidden></p>
+            <ul class="lista lista-pend" id="listaPend"></ul>
+            <div class="empty" id="pendVazio" hidden><strong>Nenhum pendente</strong><span id="pendVazioTxt">Todos desta formação estão identificados.</span></div>
+            <p class="lgpd">O CPF não aparece inteiro aqui. Cada correção fica guardada na aba CORRECOES_ADMIN e vale mesmo depois de reimportar a lista.</p>
+          </section>
+
+          <section class="panel" id="painelNaoEmitir" hidden aria-labelledby="tituloNaoEmitir">
+            <div class="panel-heading">
+              <div>
+                <p class="kicker">Marcados para não emitir</p>
+                <h2 id="tituloNaoEmitir">Não emitir</h2>
+              </div>
+            </div>
+            <ul class="lista" id="listaNaoEmitir"></ul>
+          </section>
+        </div>
+
+        <!-- ============ 3. EMITIDOS ============ -->
+        <div data-painel="emitidos" hidden style="display:grid;gap:18px">
+          <section class="panel" aria-labelledby="tituloEmit">
+            <div class="panel-heading">
+              <div>
+                <p class="kicker">Certificados emitidos</p>
+                <h2 id="tituloEmit">Buscar e reemitir</h2>
+              </div>
+            </div>
+            <form class="barra" id="formEmit" autocomplete="off">
+              <label class="field"><span>Nome (pelo menos duas palavras) ou código do certificado</span><input id="emitTermo" type="search" maxlength="80" placeholder="Ex.: Maria da Silva ou CERT000123"></label>
+              <div class="acoes"><button class="button button-primary" type="submit">Buscar</button></div>
+            </form>
+            <p class="alert" id="emitStatus" hidden></p>
+            <ul class="lista" id="listaEmit"></ul>
+            <div class="empty" id="emitVazio" hidden><strong>Nenhum certificado</strong><span>Confira a escrita ou tente outro sobrenome.</span></div>
+          </section>
+
+          <section class="panel" aria-labelledby="tituloLote">
+            <div class="panel-heading">
+              <div>
+                <p class="kicker">Correção em lote</p>
+                <h2 id="tituloLote">Nome diferente da Base</h2>
+              </div>
+            </div>
+            <p class="lgpd" style="margin-top:0">Mostra os certificados ativos da formação cujo nome não é igual ao nome atual da Base única. Os marcados são substituídos e a formação vai para a fila, que gera os novos com o nome da Base.</p>
+            <div class="barra">
+              <label class="field"><span>Formação</span><select id="loteAba"></select></label>
+              <div class="acoes"><button class="button button-ghost" type="button" id="btnLotePrevia">Ver quem está diferente</button></div>
+            </div>
+            <p class="alert" id="loteStatus" hidden></p>
+            <div id="loteBloco" hidden>
+              <label class="marcar"><input type="checkbox" id="loteTodos" checked><span>Marcar todos</span></label>
+              <ul class="escolhas" id="loteLista" style="max-height:360px"></ul>
+              <div class="barra" style="margin-top:10px">
+                <label class="field"><span>Motivo</span><input id="loteMotivo" type="text" maxlength="300" autocomplete="off" value="Nome atualizado pela Base única"></label>
+                <div class="acoes"><button class="button button-primary" type="button" id="btnLoteAplicar">Reemitir os marcados com o nome da Base</button></div>
+              </div>
+              <div id="loteProgresso" hidden><div class="progresso"><span id="loteBarra"></span></div><p class="lgpd" id="loteTexto"></p></div>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="tituloInteira">
+            <div class="panel-heading">
+              <div>
+                <p class="kicker">Algo comum a todos está errado (data, título, modelo)</p>
+                <h2 id="tituloInteira">Reemitir uma formação inteira</h2>
+              </div>
+            </div>
+            <p class="lgpd" style="margin-top:0">Corrija antes a configuração da formação. Todos os certificados ATIVOS dela viram SUBSTITUÍDOS, os PDFs vão para a lixeira (recuperáveis por 30 dias) e a formação entra na fila.</p>
+            <div class="barra">
+              <label class="field"><span>Formação</span><select id="intAba"></select></label>
+              <label class="field"><span>Motivo</span><input id="intMotivo" type="text" maxlength="300" autocomplete="off"></label>
+            </div>
+            <div class="barra">
+              <label class="field"><span>Para confirmar, digite o nome da aba: <b id="intNomeAba"></b></span><input id="intConfirma" type="text" maxlength="80" autocomplete="off"></label>
+              <div class="acoes"><button class="button button-primary" type="button" id="btnInteira">Reemitir todos</button></div>
+            </div>
+            <div id="intProgresso" hidden>
+              <div class="progresso"><span id="intBarra"></span></div>
+              <p class="lgpd" id="intTexto"></p>
+            </div>
+          </section>
+        </div>
+
+        <!-- ============ 4. PEDIDOS ============ -->
+        <div data-painel="pedidos" hidden>
+          <section class="panel" aria-labelledby="tituloPed">
+            <div class="panel-heading">
+              <div>
+                <p class="kicker">Área do Formador</p>
+                <h2 id="tituloPed">Pedidos de correção</h2>
+              </div>
+            </div>
+            <div class="barra">
+              <label class="field"><span>Situação</span>
+                <select id="pedSituacao">
+                  <option value="ABERTO">Abertos</option>
+                  <option value="RESOLVIDO">Resolvidos</option>
+                  <option value="NAO_PROCEDE">Não procede</option>
+                  <option value="TODOS">Todos</option>
+                </select></label>
+            </div>
+            <p class="alert" id="pedStatus" hidden></p>
+            <ul class="lista" id="listaPed"></ul>
+            <div class="empty" id="pedVazio" hidden><strong>Nenhum pedido</strong><span>Nada nesta situação.</span></div>
+          </section>
+        </div>
+
+      <!-- ============ 7. RELATÓRIO DA ESCOLA (01/12/2026) ============ -->
+      <div data-painel="relescola" hidden style="display:grid;gap:18px">
+<section class="panel" aria-labelledby="rleTitulo">
+  <div class="panel-heading"><div><p class="kicker">Certificados 2026</p><h2 id="rleTitulo">Relatório da escola</h2></div></div>
+  <p>Escolha a escola para ver os certificados de quem está nela: a lista da Etapa II que a escola enviou, ao lado do certificado que saiu, e os demais certificados de cada pessoa. Sem CPF.</p>
+  <div class="rle-barra">
+    <label class="field"><span>Escola</span><select id="rleEscola"><option value="">Carregando…</option></select></label>
+    <button class="button button-primary" type="button" id="rleGerar">Gerar relatório</button>
+    <button class="button button-ghost" type="button" id="rleImprimir" hidden>Imprimir / salvar PDF</button>
+  </div>
+  <p class="alert" id="rleMsg" hidden></p>
+</section>
+<div id="rleRel" hidden style="display:grid;gap:18px">
+  <section class="panel"><h2 id="rleNome"></h2><p class="rle-leg" id="rleQuando"></p><div class="rle-cards" id="rleCards"></div></section>
+  <section class="panel"><p class="kicker">Etapa II — Formação no centro</p><h2>Lista da escola × certificado</h2>
+    <p class="rle-leg">✓ = participou na lista de presença da escola; – = não marcado. As horas do certificado vêm dessa lista.</p><div id="rleE2"></div></section>
+  <section class="panel"><p class="kicker">Por pessoa</p><h2>Todos os certificados de 2026</h2>
+    <div class="rle-barra" style="margin-bottom:8px"><label class="field"><span>Procurar</span><input type="search" id="rleBusca" placeholder="Nome"></label>
+      <label style="display:flex;gap:6px;align-items:center;font-weight:700"><input type="checkbox" id="rleSoAv"> Só quem tem aviso</label></div>
+    <div id="rlePessoas"></div>
+    <p class="rle-leg">Etapa III conta palestras, seminários, SITAVE e eventos. Entram as pessoas da lista da Etapa II e as que atuam na escola pelo cadastro.</p>
+    <div class="caixa-info" style="margin-top:12px"><span><b>Faltou alguém na lista da Etapa II?</b> Na coluna Etapa II, <b>Incluir</b> põe a pessoa na lista desta escola, com os encontros que você marcar, e gera o certificado na hora (sem pedido de correção). Se a pessoa não aparece aqui, procure na Base:</span>
+      <div><button class="button button-ghost" type="button" id="rleIncluirOutra">Incluir outra pessoa na Etapa II</button></div></div></section>
+</div>
+      </div>
+
+      <!-- ============ 6. ATIVIDADE (01/12/2026) ============ -->
+      <div data-painel="atividade" hidden style="display:grid;gap:18px">
+        <section class="summary-strip" aria-label="Resumo da atividade">
+          <div class="summary-item"><strong id="atContas">–</strong><span>Contas que usaram</span></div>
+          <div class="summary-item"><strong id="atEntradas">–</strong><span>Entradas</span></div>
+          <div class="summary-item"><strong id="atAcoes">–</strong><span>Ações registradas</span></div>
+          <div class="summary-item"><strong id="atAlteracoes">–</strong><span>Alterações</span></div>
+        </section>
+        <section class="panel" aria-labelledby="tituloAt">
+          <div class="panel-heading">
+            <div>
+              <p class="kicker">Quem entrou e o que fez</p>
+              <h2 id="tituloAt">Atividade</h2>
+            </div>
+          </div>
+          <div class="barra">
+            <div class="chips" role="group" aria-label="Período">
+              <button class="chip-btn" type="button" data-atdias="1" aria-pressed="true">Hoje</button>
+              <button class="chip-btn" type="button" data-atdias="7" aria-pressed="false">7 dias</button>
+              <button class="chip-btn" type="button" data-atdias="30" aria-pressed="false">30 dias</button>
+            </div>
+            <label class="field"><span>Sistema</span><select id="atSistema"><option value="">Todos</option></select></label>
+            <label class="field"><span>Procurar</span><input id="atBusca" type="search" maxlength="80" autocomplete="off" placeholder="Escola, conta, pessoa ou ação"></label>
+            <div class="acoes"><button class="button button-ghost" type="button" id="atAtualizar">Atualizar</button></div>
+          </div>
+          <p class="alert" id="atStatus" hidden></p>
+          <h3 class="ev-passo">Quem entrou</h3>
+          <div style="overflow-x:auto"><table class="tabela-at"><thead><tr><th>Conta</th><th>Última vez</th><th>Entradas</th><th>Ações</th><th>Onde</th><th>Quem estava usando</th></tr></thead><tbody id="atContasLinhas"></tbody></table></div>
+          <h3 class="ev-passo">O que fizeram</h3>
+          <ul class="lista" id="atLista"></ul>
+          <div class="empty" id="atVazio" hidden><strong>Nada neste período</strong><span>Troque o período ou o filtro.</span></div>
+          <p class="lgpd">Lido dos registros do Portal (Logs e Auditoria) e da Central de Certificados. Sem CPF. Clique numa conta para ver só o que ela fez.</p>
+        </section>
+      </div>
+
+      <!-- ============ 5. EQUIPES ============ -->
+      <div data-painel="equipes" hidden>
+        <section class="panel" aria-labelledby="tituloEq">
+          <div class="panel-heading">
+            <div>
+              <p class="kicker">Gestores, coordenadores e formadores</p>
+              <h2 id="tituloEq">Equipes</h2>
+            </div>
+          </div>
+          <div class="barra">
+            <label class="field"><span>Procurar</span><input id="eqBusca" type="search" maxlength="80" autocomplete="off" placeholder="Nome, telefone ou e-mail"></label>
+            <label class="field"><span>Unidade</span><select id="eqUnidade"><option value="">Todas</option></select></label>
+            <label class="field"><span>Função</span><select id="eqFuncao"><option value="">Todas</option></select></label>
+            <label class="field"><span>Situação</span>
+              <select id="eqSituacao"><option value="ATIVO">Ativos</option><option value="INATIVO">Desativados</option><option value="">Todos</option></select></label>
+          </div>
+          <div class="barra">
+            <div class="acoes"><button class="button button-primary" type="button" id="btnNovoGestor">Adicionar pessoa</button></div>
+          </div>
+          <p class="alert" id="eqStatus" hidden></p>
+          <ul class="lista" id="listaEq"></ul>
+          <div class="empty" id="eqVazio" hidden><strong>Ninguém encontrado</strong><span>Mude os filtros ou adicione a pessoa.</span></div>
+          <p class="lgpd">Esta é a lista de "Quem está acessando?" do Quadro e da Área do Formador. Os contatos ficam na Base de Dados (restrita) e só aparecem aqui. Desativar não apaga ninguém.</p>
+        </section>
+      </div>
+      </div>
+
+      <!-- Sem acesso ou erro -->
+      <section class="panel" id="estado" hidden>
+        <div class="state-panel">
+          <img id="estadoImg" src="" alt="">
+          <h2 id="estadoTitulo"></h2>
+          <p id="estadoTexto"></p>
+          <button class="button button-primary" id="estadoBotao" type="button" hidden>Entrar de novo</button>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <strong>Portal SEMEC</strong>
+        <span>Secretaria Municipal de Educação de Tangará da Serra</span>
+      </footer>
+    </div>
   </main>
 
-  <div class="af-aviso" id="aviso" role="status" hidden></div>
+  <!-- Escolher a pessoa na Base (resolver pendente) -->
+  <div class="modal" id="modalBase" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="baseTitulo">
+      <button class="modal-close" type="button" aria-label="Fechar" data-fechar="modalBase">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <h2 id="baseTitulo">Quem é esta pessoa?</h2>
+      <div class="confirma-pessoa" id="basePessoa"></div>
+      <form class="barra" id="formBase" autocomplete="off" style="margin:0">
+        <label class="field"><span>Buscar na Base: nome (duas palavras ou mais) ou CPF</span><input id="baseTermo" type="search" maxlength="80"></label>
+        <div class="acoes"><button class="button button-ghost" type="submit">Buscar</button></div>
+      </form>
+      <ul class="escolhas" id="baseResultados"><li class="vazio">Busque a pessoa ou use a sugestão.</li></ul>
+      <div id="baseCh">
+        <label class="field"><span>Carga horária total (deixe vazio para manter a da lista)</span><input id="baseChValor" type="text" inputmode="decimal" maxlength="6" autocomplete="off"></label>
+        <p class="aviso-verso">O total vale para a frente do certificado e para o registro. O verso continua mostrando os encontros como estão na lista.</p>
+      </div>
+      <label class="field"><span>Motivo</span><input id="baseMotivo" type="text" maxlength="300" autocomplete="off" placeholder="Ex.: nome abreviado na lista"></label>
+      <label class="marcar"><input type="checkbox" id="baseGerarAgora" checked><span>Gerar o certificado agora (sem esperar a fila)</span></label>
+      <div id="baseMsg"></div>
+      <div class="modal-actions">
+        <button class="button button-ghost" type="button" data-fechar="modalBase">Cancelar</button>
+        <button class="button button-primary" type="button" id="baseConfirmar">Confirmar pessoa</button>
+      </div>
+    </div>
+  </div>
 
-  <script src="js/config.js"></script>
-  <script src="js/exemplo.js"></script>
-  <script src="js/base.js"></script>
-  <script src="js/telas-entrada.js"></script>
-  <script src="js/telas-admin.js"></script>
-  <script src="js/telas-admin-materiais.js"></script>
-  <script src="js/app.js"></script>
+  <!-- Não emitir -->
+  <div class="modal" id="modalNao" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="naoTitulo">
+      <button class="modal-close" type="button" aria-label="Fechar" data-fechar="modalNao">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <h2 id="naoTitulo">Não emitir</h2>
+      <div class="confirma-pessoa" id="naoPessoa"></div>
+      <label class="field"><span>Motivo</span>
+        <input id="naoMotivo" type="text" maxlength="300" autocomplete="off" list="naoSugestoes" placeholder="Ex.: público externo, não participou">
+        <datalist id="naoSugestoes">
+          <option value="Público externo"></option>
+          <option value="Não participou"></option>
+          <option value="Já tem certificado por outra lista"></option>
+          <option value="Linha de teste"></option>
+        </datalist></label>
+      <p class="aviso-verso">A linha não é apagada: só deixa de ser emitida. Dá para desfazer depois.</p>
+      <div id="naoMsg"></div>
+      <div class="modal-actions">
+        <button class="button button-ghost" type="button" data-fechar="modalNao">Cancelar</button>
+        <button class="button button-primary" type="button" id="naoConfirmar">Não emitir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reemitir um certificado -->
+  <div class="modal" id="modalReemitir" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="reTitulo">
+      <button class="modal-close" type="button" aria-label="Fechar" data-fechar="modalReemitir">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <h2 id="reTitulo">Reemitir certificado</h2>
+      <div class="confirma-pessoa" id="rePessoa"></div>
+      <label class="marcar"><input type="checkbox" id="reNomeBase" checked><span>Usar o nome e os dados atuais da Base (para quem trocou de nome ou tinha o nome errado)</span></label>
+      <div id="reChBloco">
+        <label class="field"><span>Nova carga horária total (deixe vazio para manter)</span><input id="reCh" type="text" inputmode="decimal" maxlength="6" autocomplete="off"></label>
+        <p class="aviso-verso">O total vale para a frente do certificado e para o registro. O verso continua mostrando os encontros como estão na lista.</p>
+      </div>
+      <p class="aviso-verso" id="reChFixa" hidden>Certificado de coordenador: 20 h fixas, a carga não muda.</p>
+      <div id="rePresBloco" hidden></div>
+      <label class="field"><span>Motivo (obrigatório)</span><input id="reMotivo" type="text" maxlength="300" autocomplete="off"></label>
+      <p class="aviso-verso">O certificado atual vira SUBSTITUÍDO (o QR antigo passa a mostrar "substituído"), o PDF vai para a lixeira (recuperável por 30 dias) e o novo sai na fila.</p>
+      <div id="reMsg"></div>
+      <div class="modal-actions">
+        <button class="button button-ghost" type="button" data-fechar="modalReemitir">Cancelar</button>
+        <button class="button button-primary" type="button" id="reConfirmar">Reemitir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Responder pedido -->
+  <div class="modal" id="modalResposta" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="respTitulo">
+      <button class="modal-close" type="button" aria-label="Fechar" data-fechar="modalResposta">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <h2 id="respTitulo">Responder à formadora</h2>
+      <div class="confirma-pessoa" id="respPedido"></div>
+      <label class="field"><span>Situação</span>
+        <select id="respSituacao"><option value="RESOLVIDO">Resolvido</option><option value="NAO_PROCEDE">Não procede</option></select></label>
+      <label class="field"><span>Resposta (a formadora vê na Área do Formador)</span><textarea id="respTexto" maxlength="500" rows="4"></textarea></label>
+      <div id="respMsg"></div>
+      <div class="modal-actions">
+        <button class="button button-ghost" type="button" data-fechar="modalResposta">Cancelar</button>
+        <button class="button button-primary" type="button" id="respConfirmar">Enviar resposta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ficha de um pedido de correção (19/11/2026) -->
+  <div class="modal" id="modalFicha" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="fcTitulo">
+      <button class="modal-close" type="button" aria-label="Fechar" data-fechar="modalFicha">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <div>
+        <p class="kicker" id="fcKicker">Pedido</p>
+        <h2 id="fcTitulo" style="margin:0">Pedido</h2>
+      </div>
+      <p class="alert" id="fcAviso" hidden></p>
+      <div class="fc-grade" id="fcGrade"></div>
+      <div class="fc-correcao" id="fcCorrecao"></div>
+      <div id="fcMsg"></div>
+      <div class="fc-resultado" id="fcResultado" hidden></div>
+      <div class="fc-acoes" id="fcAcoes">
+        <div><button class="button button-ghost" type="button" id="fcNaoProcede">Não procede</button>
+          <button class="button button-ghost" type="button" id="fcJaTem" hidden>Responder: já tem certificado</button></div>
+        <div>
+          <button class="button button-ghost" type="button" data-fechar="modalFicha">Fechar</button>
+          <button class="button button-primary" type="button" id="fcAprovar">Aprovar e gerar agora</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quem está acessando? (conta de formador, 25/11/2026) -->
+  <div class="modal" id="modalQuem" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="quemTitulo">
+      <img id="quemIcone" src="" alt="" hidden style="display:block;width:132px;height:132px;margin:0 auto">
+      <div><p class="kicker">Gerar certificados</p><h2 id="quemTitulo" style="margin:0">Quem está acessando?</h2></div>
+      <p class="lgpd" id="quemConta"></p>
+      <label class="field"><span>Escolha o seu nome</span><select id="quemNome"><option value="">Selecione…</option></select></label>
+      <div id="quemMsg"></div>
+      <div class="modal-actions"><button class="button button-primary" type="button" id="quemEntrar">Entrar</button></div>
+    </div>
+  </div>
+
+  <!-- Pedido de certificado de evento -->
+  <div class="modal" id="modalSol" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="solTitulo">
+      <button class="modal-close" type="button" aria-label="Fechar" data-fechar="modalSol">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <div><p class="kicker" id="solKicker">Pedido de certificado</p><h2 id="solTitulo" style="margin:0">Evento</h2></div>
+      <div class="fc-caixa"><dl id="solDados"></dl></div>
+      <label class="field"><span>Situação (a formadora vê)</span><select id="solSituacao"></select></label>
+      <label class="field"><span>Resposta para a formadora</span><textarea id="solResposta" maxlength="1000" rows="3" placeholder="Ex.: falta ligar o formulário a uma planilha"></textarea></label>
+      <div id="solMsg"></div>
+      <div class="modal-actions">
+        <button class="button button-ghost" type="button" data-fechar="modalSol">Fechar</button>
+        <button class="button button-ghost" type="button" id="solGerar">Gerar o certificado deste evento</button>
+        <button class="button button-primary" type="button" id="solSalvar">Salvar e avisar a formadora</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pessoa da equipe -->
+  <div class="modal" id="modalGestor" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="gTitulo">
+      <button class="modal-close" type="button" aria-label="Fechar" data-fechar="modalGestor">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <h2 id="gTitulo">Adicionar pessoa</h2>
+      <label class="field"><span>Nome completo (como está na Base)</span><input id="gNome" type="text" maxlength="120" autocomplete="off"></label>
+      <label class="field"><span>Função</span><select id="gFuncao"></select></label>
+      <label class="field"><span>Unidade</span><select id="gUnidade"></select></label>
+      <label class="field"><span>Telefone com WhatsApp</span><input id="gTelefone" type="tel" inputmode="numeric" maxlength="16" autocomplete="off" placeholder="(65) 99999-9999"></label>
+      <label class="field"><span>E-mail de contato</span><input id="gEmail" type="email" maxlength="120" autocomplete="off"></label>
+      <label class="field"><span>Observação</span><textarea id="gObs" maxlength="300" rows="3"></textarea></label>
+      <div id="gMsg"></div>
+      <div class="modal-actions">
+        <button class="button button-ghost" type="button" data-fechar="modalGestor">Cancelar</button>
+        <button class="button button-primary" type="button" id="gSalvar">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Etapa II: incluir sem pedido de correção (03/12/2026) -->
+  <div class="modal" id="modalIncluir" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="incTitulo">
+      <button class="modal-close" type="button" aria-label="Fechar" data-fechar="modalIncluir">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <div><p class="kicker">Etapa II — Formação do Centro de Ensino</p><h2 id="incTitulo" style="margin:0">Incluir na lista e gerar</h2></div>
+      <p class="aviso-verso" style="margin:0">1) Quem é a pessoa na Base:</p>
+      <ul class="escolhas" id="incEscolhas"><li class="vazio">Busque a pessoa pelo nome ou pelo CPF.</li></ul>
+      <form class="barra" id="incFormBusca" autocomplete="off" style="margin:0"><label class="field"><span>Buscar na Base: nome (duas palavras) ou CPF</span><input id="incTermo" type="search" maxlength="80"></label>
+        <div class="acoes"><button class="button button-ghost" type="submit">Buscar</button></div></form>
+      <label class="field"><span>2) Escola (os encontros vêm da lista desta escola)</span><select id="incEscola"><option value="">Carregando…</option></select></label>
+      <div id="incEncontros"></div>
+      <label class="field"><span>Motivo (fica no registro)</span><input id="incMotivo" type="text" maxlength="300" autocomplete="off" value="Incluída pela SEMEC: participou e não estava na lista da escola"></label>
+      <p class="aviso-verso">A planilha da escola não muda. A pessoa entra numa linha nova da CERT_ETAPA_2, já conferida, e o certificado sai na hora.</p>
+      <div id="incMsg"></div>
+      <div class="fc-resultado" id="incResultado" hidden></div>
+      <div class="modal-actions" id="incAcoes">
+        <button class="button button-ghost" type="button" data-fechar="modalIncluir">Cancelar</button>
+        <button class="button button-primary" type="button" id="incGerar">Incluir e gerar agora</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="carregando" id="carregando"><p id="carregandoTxt">Carregando…</p></div>
+  <div class="aviso-rapido" id="aviso" role="status" hidden></div>
+
+<script src="js/config.js"></script>
+<script>
+/* Telas no GitHub; dados no Apps Script do motor (83_PortaAdministrador.gs). */
+const PORTAL = 'https://formacaocontinuada-hue.github.io/portalsemec_tgamt/';
+const API = ((window.ADM_CONFIG || {}).API || '').trim();
+const PERFIL = 'ADMIN';
+const TELA_INICIAL = (location.hash.match(/^#\/?([a-z]+)/) || [])[1] || '';
+let SESSAO = null;
+let OPERADOR = null;
+/** Chamadas do "Gerar evento" levam quem está acessando (conta de formador). */
+function reqEv(o){ o = o || {}; if (OPERADOR) o.idGestor = OPERADOR.id; return o; }
+const $ = id => document.getElementById(id);
+const STATUS_FILA = { AGUARDANDO: ['Aguardando', 'pill-waiting'], EMITINDO: ['Emitindo', 'pill-info'], CONCLUIDO: ['Concluído', 'pill-ok'],
+  BLOQUEADO: ['Bloqueado', 'pill-danger'], ERRO: ['Erro', 'pill-danger'], FORA_DA_FILA: ['Fora da fila', 'pill-muted'] };
+const ESTADO_FILA = { RODANDO: ['Rodando', 'pill-ok'], PAUSADA: ['Pausada', 'pill-waiting'], PARADA: ['Parada', 'pill-muted'] };
+const TIPOS_PEDIDO = { NOME: 'Nome errado', HORAS: 'Horas erradas', DATA: 'Data errada', FALTA: 'Falta certificado', OUTRO: 'Outro' };
+let INI = null, GERAL = null, PEND = null, EMIT = [], PEDIDOS = [], EQUIPES = null, alvoGestor = null;
+let alvoBase = null, alvoNao = null, alvoRe = null, alvoResp = null;
+let CAIXA = null, cxFiltro = 'tudo', FICHA = null, alvoSol = null;
+
+/* ---------- utilidades ---------- */
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function semAcento(s){ return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+function carregando(on, t){ $('carregandoTxt').textContent = t || 'Carregando…'; $('carregando').classList.toggle('mostra', on); }
+let avisoT;
+function aviso(t){ const a = $('aviso'); a.textContent = t; a.hidden = false; clearTimeout(avisoT); avisoT = setTimeout(() => { a.hidden = true; }, 5000); }
+function msgErro(e){ return (e && e.message ? e.message : String(e)).replace(/^Exception:\s*/, '').replace(/^Error:\s*/, ''); }
+function porta(corpo){
+  return fetch(API, { method: 'POST', body: JSON.stringify(corpo) })
+    .then(r => r.json())
+    .catch(() => { throw new Error('Sem conexão com o Portal agora. Confira a internet e tente de novo.'); })
+    .then(r => {
+      if (r.ok) return r.dados;
+      if (r.sair) { sairLocal(); mostrarEntrada(); }
+      throw new Error(r.erro || 'Não deu certo. Tente de novo.');
+    });
+}
+function chamar(fn, arg, txt){
+  if (txt !== false) carregando(true, txt);
+  return porta({ acao: 'adm', fn: fn, arg: arg === undefined ? null : arg, token: SESSAO ? SESSAO.token : '' })
+    .finally(() => carregando(false));
+}
+function alerta(id, texto, tipo){ const s = $(id); s.hidden = !texto; s.textContent = texto || ''; s.className = 'alert' + (tipo ? ' is-' + tipo : ''); }
+function erroModal(id, e){ $(id).innerHTML = '<p class="alert is-error">' + esc(msgErro(e)) + '</p>'; }
+function pill(par){ return '<span class="pill ' + par[1] + '">' + esc(par[0]) + '</span>'; }
+function n(v){ return v === null || v === undefined ? '–' : v; }
+
+/* ---------- menu lateral (mesmo comportamento do Portal) ---------- */
+(function () {
+  const sidebar = $('menu-lateral'), toggle = document.querySelector('.menu-toggle'), backdrop = document.querySelector('.backdrop');
+  function abrirMenu(){ sidebar.classList.add('is-open'); sidebar.removeAttribute('inert'); backdrop.hidden = false;
+    document.body.classList.add('menu-open'); toggle.setAttribute('aria-expanded', 'true'); const f = sidebar.querySelector('a, button'); if (f) f.focus(); }
+  function fecharMenu(){ sidebar.classList.remove('is-open'); sidebar.setAttribute('inert', ''); backdrop.hidden = true;
+    document.body.classList.remove('menu-open'); toggle.setAttribute('aria-expanded', 'false'); toggle.focus(); }
+  sidebar.setAttribute('inert', '');
+  toggle.addEventListener('click', abrirMenu);
+  document.querySelectorAll('[data-menu-close]').forEach(b => b.addEventListener('click', fecharMenu));
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && sidebar.classList.contains('is-open')) fecharMenu(); });
+})();
+
+/* ---------- janelas ---------- */
+function abrir(id){ $(id).hidden = false; document.body.classList.add('modal-open'); }
+function fechar(id){ $(id).hidden = true; if (!document.querySelector('.modal:not([hidden])')) document.body.classList.remove('modal-open'); }
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-fechar]'); if (b) fechar(b.dataset.fechar); });
+document.addEventListener('keydown', ev => {
+  if (ev.key !== 'Escape') return;
+  const abertas = [...document.querySelectorAll('.modal:not([hidden])')].filter(m => m.id !== 'modalQuem' || OPERADOR);
+  if (abertas.length) fechar(abertas[abertas.length - 1].id);
+});
+
+function estado(img, titulo, texto, botao){
+  $('area').hidden = true; $('estado').hidden = false;
+  $('estadoImg').src = PORTAL + 'assets/mascote/' + img + '.webp';
+  $('estadoTitulo').textContent = titulo; $('estadoTexto').textContent = texto; $('estadoBotao').hidden = !botao;
+}
+
+/* ---------- seções ---------- */
+function irPara(tela){
+  document.querySelectorAll('[data-tela]').forEach(b => b.setAttribute('aria-selected', b.dataset.tela === tela));
+  document.querySelectorAll('[data-painel]').forEach(p => { p.hidden = p.dataset.painel !== tela; p.style.display = p.hidden ? 'none' : 'grid'; });
+  if (tela === 'caixa') carregarCaixa();
+  if (tela === 'evento') carregarOpcoesEvento();
+  if (tela === 'geral' && !GERAL) carregarGeral();
+  if (tela === 'pendentes' && !PEND) abrirPendentes($('pendAba').value);
+  if (tela === 'pedidos') carregarPedidos();
+  if (tela === 'equipes' && !EQUIPES) carregarEquipes();
+  if (tela === 'atividade') carregarAtividade();
+  if (tela === 'relescola') RLE_UI.abrir();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('[data-tela]').forEach(b => b.addEventListener('click', () => irPara(b.dataset.tela)));
+
+/* ================= 0. CAIXA DE ENTRADA ================= */
+const TIPO_PILL = { NOME: 'pill-info', HORAS: 'pill-waiting', DATA: 'pill-waiting', FALTA: 'pill-danger', OUTRO: 'pill-muted' };
+const SIT_SOL = { RECEBIDO: ['Recebido', 'pill-info'], EM_ANALISE: ['Em análise', 'pill-info'], FALTA_INFORMACAO: ['Falta informação', 'pill-waiting'],
+  EM_GERACAO: ['Em geração', 'pill-info'], GERADO: ['Gerado', 'pill-ok'], NAO_SERA_GERADO: ['Não terá certificado', 'pill-muted'] };
+function carregarCaixa(silencioso){
+  return chamar('ADM_caixa', undefined, silencioso ? false : 'Abrindo a caixa de entrada…').then(r => {
+    CAIXA = r;
+    $('cxNCorr').textContent = r.correcoes.length; $('cxNEv').textContent = r.eventos.length; $('cxNPend').textContent = r.totalNaoGerados;
+    $('cxFila').textContent = (ESTADO_FILA[r.estadoFila] || [r.estadoFila])[0];
+    const n = r.correcoes.length + r.eventos.length + (r.eventosFormador || []).length;
+    $('contaCaixa').hidden = !n; $('contaCaixa').textContent = n;
+    desenharCaixa();
+  }).catch(e => alerta('cxStatus', msgErro(e), 'error'));
+}
+$('cxAtualizar').addEventListener('click', () => carregarCaixa());
+document.querySelectorAll('[data-cx]').forEach(b => b.addEventListener('click', () => {
+  cxFiltro = b.dataset.cx;
+  document.querySelectorAll('[data-cx]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  desenharCaixa();
+}));
+$('cxBusca').addEventListener('input', () => desenharCaixa());
+function itensCaixa(){
+  if (!CAIXA) return [];
+  const t = semAcento($('cxBusca').value.trim());
+  const itens = [];
+  CAIXA.correcoes.forEach(c => itens.push({ k: 'correcao', id: c.id, busca: [c.pessoa, c.formacao, c.formadora, c.descricao].join(' '), html:
+    '<div><span class="cx-tag">Correção · ' + esc(c.tipoNome) + '</span><strong>' + esc(c.pessoa || '(sem nome)') + '</strong>' +
+    '<small>' + esc([c.formacao, c.formadora, c.data, c.id].filter(Boolean).join(' · ')) + '</small>' +
+    (c.descricao ? '<div class="desc">' + esc(c.descricao) + '</div>' : '') + '</div>' +
+    '<div class="lado">' + pill([c.idCertificado ? 'Tem certificado' : 'Sem certificado', TIPO_PILL[c.tipo] || 'pill-info']) +
+    '<div class="acoes-linha"><button class="button button-primary" type="button" data-ficha="' + esc(c.id) + '">Resolver</button></div></div>' }));
+  CAIXA.eventos.forEach(e => itens.push({ k: 'evento', id: e.id, busca: [e.evento, e.solicitante, e.publico].join(' '), html:
+    '<div><span class="cx-tag">Pedido de evento</span><strong>' + esc(e.evento) + '</strong>' +
+    '<small>' + esc([e.data || e.outrasDatas, e.ch ? e.ch + ' h' : '', e.solicitante, e.id].filter(Boolean).join(' · ')) + '</small>' +
+    (e.resposta ? '<div class="desc">Resposta: ' + esc(e.resposta) + '</div>' : '') + '</div>' +
+    '<div class="lado">' + pill(SIT_SOL[e.situacao] || [e.situacaoNome, 'pill-info']) +
+    '<div class="acoes-linha"><button class="button button-primary" type="button" data-sol="' + esc(e.id) + '">Abrir</button></div></div>' }));
+  CAIXA.naoGerados.forEach(f => itens.push({ k: 'pendente', id: f.aba, busca: f.nome, html:
+    '<div><span class="cx-tag">Não gerados</span><strong>' + esc(f.nome) + '</strong><small>' + f.pendentes + ' pessoa(s) sem certificado por falta de identificação</small></div>' +
+    '<div class="lado"><div class="acoes-linha"><button class="button button-ghost" type="button" data-pendaba="' + esc(f.aba) + '">Resolver</button></div></div>' }));
+  const SIT_EVF = { PROVA: ['Prova gerada', 'pill-waiting'], CRIADO_SEM_PROVA: ['Criado, sem prova', 'pill-waiting'], LIBERADO: ['Liberado', 'pill-ok'],
+    DESCARTADO: ['Descartado', 'pill-muted'], LANCADO_ETAPA1: ['Lançado na Etapa I', 'pill-info'] };
+  (CAIXA.eventosFormador || []).forEach(e => itens.push({ k: 'evform', id: e.id, busca: [e.evento, e.operador, e.conta].join(' '), html:
+    '<div><span class="cx-tag">Evento gerado por formador</span><strong>' + esc(e.evento) + '</strong>' +
+    '<small>' + esc([e.data, e.ch ? e.ch + ' h' : '', e.destino === 'ETAPA1' ? e.linhas + ' pessoa(s) na Etapa I' : (e.recebem + ' recebem · ' + e.pendentes + ' pendente(s)'),
+      e.operador, e.quando].filter(Boolean).join(' · ')) + '</small></div>' +
+    '<div class="lado">' + pill(SIT_EVF[e.situacao] || [e.situacao, 'pill-info']) +
+    '<div class="acoes-linha"><button class="button button-ghost" type="button" data-evvisto="' + esc(e.id) + '">Ciente</button></div></div>' }));
+  return itens.filter(i => (cxFiltro === 'tudo' || i.k === cxFiltro) && (!t || semAcento(i.busca).includes(t)));
+}
+function desenharCaixa(){
+  const itens = itensCaixa();
+  $('cxLista').innerHTML = itens.map(i => '<article class="cx-item ' + i.k + '">' + i.html + '</article>').join('');
+  $('cxVazio').hidden = itens.length > 0;
+  alerta('cxStatus', '');
+}
+$('cxLista').addEventListener('click', ev => {
+  const f = ev.target.closest('[data-ficha]'), so = ev.target.closest('[data-sol]'), pe = ev.target.closest('[data-pendaba]');
+  if (f) abrirFicha(f.dataset.ficha);
+  if (so) abrirSol(so.dataset.sol);
+  if (pe){ $('pendAba').value = pe.dataset.pendaba; PEND = null; irPara('pendentes'); }
+  const vi = ev.target.closest('[data-evvisto]');
+  if (vi) chamar('EVF_marcarVisto', vi.dataset.evvisto, false).then(() => carregarCaixa(true)).catch(e => aviso(msgErro(e)));
+});
+
+/* --- ficha de um pedido --- */
+function dl(pares){ return '<dl>' + pares.filter(p => p[1]).map(p => '<dt>' + esc(p[0]) + '</dt><dd' + (p[2] ? ' class="fc-diferente"' : '') + '>' + esc(p[1]) + '</dd>').join('') + '</dl>'; }
+function mesmo(a, b){ return semAcento(a).replace(/\s+/g, ' ').trim() === semAcento(b).replace(/\s+/g, ' ').trim(); }
+function abrirFicha(id){
+  FICHA = null;
+  $('fcMsg').innerHTML = ''; $('fcResultado').hidden = true; $('fcAcoes').hidden = false; $('fcCorrecao').style.display = '';
+  return chamar('ADM_fichaPedido', id, 'Abrindo o pedido…').then(f => {
+    FICHA = f;
+    const p = f.pedido;
+    $('fcKicker').textContent = f.formacao + ' · ' + p.id;
+    $('fcTitulo').textContent = p.tipoNome + ': ' + (p.nomeCompleto || p.nomeLista || '(sem nome)');
+    alerta('fcAviso', f.aviso || '', f.aviso ? 'warning' : '');
+    const c = f.certificado, l = f.lista, b = f.base;
+    const nomeDifere = c && b && !mesmo(c.nome, b.nome);
+    $('fcGrade').innerHTML =
+      '<div class="fc-caixa pedido"><h3>O que a formadora pediu</h3>' + dl([['Quem pediu', p.formadora], ['Quando', p.data], ['Problema', p.tipoNome],
+        ['Descrição', p.descricao], ['Nome informado', p.nomeCompleto], ['CPF', p.temCpf ? 'informado (usado só na busca)' : '']]) + '</div>' +
+      (c ? '<div class="fc-caixa"><h3>Certificado atual</h3>' + dl([['Código', c.id], ['Nome', c.nome, nomeDifere], ['Horas', c.ch], ['Emitido em', c.data],
+        ['Situação', c.status], ['Unidade', c.escola]]) + (c.temPdf ? '<p style="margin:8px 0 0"><button class="button button-ghost" type="button" data-fcpdf="' + esc(c.id) + '">Abrir PDF</button></p>' : '') + '</div>'
+        : '<div class="fc-caixa vazia"><h3>Certificado atual</h3>Esta pessoa ainda não tem certificado nesta formação.</div>') +
+      (l ? '<div class="fc-caixa"><h3>Na lista de presença</h3>' + dl([['Nome', l.nomeLista], ['Unidade', l.escola], ['Turma', l.grupo], ['Horas', l.ch ? l.ch + ' h' : ''],
+        ['Linha', String(l.linha)], ['Situação', l.situacao], ['Motivo', l.motivo]]) + '</div>'
+        : '<div class="fc-caixa vazia"><h3>Na lista de presença</h3>O nome não foi encontrado na lista desta formação.</div>') +
+      (b ? '<div class="fc-caixa"><h3>Na Base hoje</h3>' + dl([['Nome', b.nome, nomeDifere], ['ID', b.idSrv], ['CPF', b.cpf], ['Vínculo', b.vinculo], ['Unidades', b.escolas]]) + '</div>'
+        : (f.modo === 'RESOLVER' || f.modo === 'INCLUIR' ? '<div class="fc-caixa vazia"><h3>Na Base hoje</h3>Escolha a pessoa certa abaixo.</div>' : ''));
+    montarCorrecao(f);
+    abrir('modalFicha');
+  }).catch(e => aviso(msgErro(e)));
+}
+/* Presença marcada (ProLEEI por atividade, 23/11; Etapa II por encontro, 01/12/2026):
+   caixinhas por item; o total recalcula sozinho. pref = 'fc' (ficha do pedido) ou 're' (reemitir). */
+function blocoPresencas(pr, l, pref){
+  pref = pref || 'fc';
+  const grupos = [];
+  pr.itens.forEach(it => { let g = grupos.find(x => x.nome === it.grupo); if (!g){ g = { nome: it.grupo, itens: [] }; grupos.push(g); } g.itens.push(it); });
+  return '<fieldset class="presencas" id="' + pref + 'Pres"><legend>' + esc(pr.titulo || 'Presença em cada atividade') + (pr.corrigida ? ' (já corrigida antes pela SEMEC)' : '') + '</legend>' +
+    '<p class="aviso-verso">' + esc(pr.nota || 'Marque as atividades em que a pessoa esteve. O total, a frente e o "Sim/Não" do verso saem iguais. A planilha das formadoras não muda.') + '</p>' +
+    grupos.map(g => '<div class="pres-grupo"><strong>' + esc(g.nome) + '</strong><div class="pres-itens">' +
+      g.itens.map(it => '<label class="pres-item"><input type="checkbox" data-pres="' + it.i + '" data-h="' + it.horas + '"' + (it.marcado ? ' checked' : '') + (it.vazio ? ' disabled' : '') + '>' +
+        '<span>' + esc(it.rotulo) + ' <small>' + it.horas + ' h</small></span></label>').join('') + '</div></div>').join('') +
+    '<p class="pres-total">Total: <b id="' + pref + 'PresTotal">0</b> h de ' + pr.total + ' h' + (l && l.ch ? ' <small>(na lista: ' + esc(String(l.ch)) + ' h)</small>' : '') + '</p></fieldset>';
+}
+function marcasDaFicha(pref){
+  const caixas = Array.from(document.querySelectorAll('#' + (pref || 'fc') + 'Pres [data-pres]')).sort((a, b) => a.dataset.pres - b.dataset.pres);
+  return caixas.map(c => c.checked ? '1' : '0').join('');
+}
+function totalPresencas(pref){
+  pref = pref || 'fc';
+  const t = Array.from(document.querySelectorAll('#' + pref + 'Pres [data-pres]')).reduce((s, c) => s + (c.checked ? Number(c.dataset.h) : 0), 0);
+  if ($(pref + 'PresTotal')) $(pref + 'PresTotal').textContent = String(Math.round(t * 100) / 100);
+  return t;
+}
+$('fcCorrecao').addEventListener('change', ev => {
+  if (ev.target.matches('#fcPres [data-pres]')) totalPresencas();
+  if (ev.target.id === 'fcEscola') encontrosDaEscola();
+});
+/* Etapa II, incluir (01/12/2026): os encontros da escola escolhida, para marcar. */
+function encontrosDaEscola(){
+  const f = FICHA, alvo = $('fcEncontros'); if (!f || !alvo) return;
+  const e = (f.escolasEtapa2 || []).find(x => x.chave === $('fcEscola').value);
+  f.presencas = e ? { titulo: '3) Encontros em que a pessoa esteve', total: 10, itens: e.itens.map(x => Object.assign({}, x, { marcado: false })),
+    nota: 'Marque os encontros. A carga horária, o percentual e o "Participou / Não participou" do verso saem desta marcação.' } : null;
+  alvo.innerHTML = f.presencas ? blocoPresencas(f.presencas, null) : '<p class="aviso-verso">Escolha a escola para ver os encontros.</p>';
+  if (f.presencas) totalPresencas();
+}
+function montarCorrecao(f){
+  const p = f.pedido;
+  const motivo = 'Pedido ' + p.id + ' (' + p.formadora.split(' (')[0] + '): ' + p.tipoNome;
+  const ch = f.permiteCh ? '<label class="field"><span>Carga horária total' + (p.tipo === 'HORAS' ? ' (o pedido é sobre horas)' : ' (vazio = mantém)') + '</span>' +
+    '<input id="fcCh" type="text" inputmode="decimal" maxlength="6" autocomplete="off" placeholder="' + esc(f.lista && f.lista.ch ? 'na lista: ' + f.lista.ch : '') + '"></label>' +
+    '<p class="aviso-verso">O total vale para a frente do certificado e para o registro; o verso continua com os encontros da lista.</p>' : '';
+  const comum = (f.presencas ? blocoPresencas(f.presencas, f.lista) : ch) + '<label class="field"><span>Motivo (fica no registro)</span><input id="fcMotivo" type="text" maxlength="300" autocomplete="off" value="' + esc(motivo) + '"></label>' +
+    '<label class="field"><span>Resposta para a formadora (vazio = resposta automática com o código do novo certificado)</span><textarea id="fcResposta" maxlength="500" rows="2"></textarea></label>';
+  let html = '';
+  if (f.modo === 'REEMITIR'){
+    html = '<h3>Correção: reemitir o certificado</h3>' +
+      '<label class="marcar"><input type="checkbox" id="fcNomeBase"' + (p.tipo === 'NOME' || (f.base && f.certificado && !mesmo(f.base.nome, f.certificado.nome)) ? ' checked' : '') + '>' +
+      '<span>Usar o nome e os dados atuais da Base' + (f.base ? ' (<b>' + esc(f.base.nome) + '</b>)' : '') + '</span></label>' + comum +
+      '<p class="aviso-verso">O certificado atual vira SUBSTITUÍDO (o QR antigo mostra "substituído") e o novo é gerado na hora.</p>';
+  } else if (f.modo === 'INCLUIR'){
+    // Etapa II, 01/12/2026: a pessoa não estava na lista da escola. Entra numa linha nova da CERT_ETAPA_2.
+    const escolas = f.escolasEtapa2 || [];
+    html = '<h3>Incluir na lista da Etapa II e gerar</h3>' +
+      '<p class="aviso-verso" style="margin:0">1) Quem é a pessoa na Base:</p>' +
+      '<ul class="escolhas" id="fcEscolhas">' + (f.candidatos.length ? f.candidatos.map(c => escolha(c, f.candidatos.length === 1)).join('') :
+        '<li class="vazio">Ninguém encontrado com os dados do pedido. Busque abaixo.</li>') + '</ul>' +
+      '<form class="barra" id="fcFormBusca" autocomplete="off" style="margin:0"><label class="field"><span>Buscar na Base: nome (duas palavras) ou CPF</span><input id="fcTermo" type="search" maxlength="80"></label>' +
+      '<div class="acoes"><button class="button button-ghost" type="submit">Buscar</button></div></form>' +
+      '<label class="field"><span>2) Escola (os encontros vêm da lista desta escola)</span><select id="fcEscola"><option value="">Escolha a escola</option>' +
+        escolas.map(e => '<option value="' + esc(e.chave) + '"' + (e.chave === f.escolaSugerida ? ' selected' : '') + '>' + esc(e.nome) + ' (' + e.n + ' na lista)</option>').join('') + '</select></label>' +
+      '<div id="fcEncontros"></div>' +
+      '<label class="field"><span>Motivo (fica no registro)</span><input id="fcMotivo" type="text" maxlength="300" autocomplete="off" value="' + esc(motivo + ' — incluído na lista da escola') + '"></label>' +
+      '<label class="field"><span>Resposta para quem pediu (vazio = resposta automática com o código do novo certificado)</span><textarea id="fcResposta" maxlength="500" rows="2"></textarea></label>' +
+      '<p class="aviso-verso">A planilha da escola não muda. A pessoa entra numa linha nova da CERT_ETAPA_2, já conferida e marcada como incluída por este pedido.</p>';
+  } else if (f.modo === 'RESOLVER'){
+    html = '<h3>Correção: quem é esta pessoa na Base?</h3>' +
+      '<ul class="escolhas" id="fcEscolhas">' + (f.candidatos.length ? f.candidatos.map((c, k) => escolha(c, f.candidatos.length === 1)).join('') :
+        '<li class="vazio">Ninguém encontrado com os dados do pedido. Busque abaixo.</li>') + '</ul>' +
+      '<form class="barra" id="fcFormBusca" autocomplete="off" style="margin:0"><label class="field"><span>Buscar na Base: nome (duas palavras) ou CPF</span><input id="fcTermo" type="search" maxlength="80"></label>' +
+      '<div class="acoes"><button class="button button-ghost" type="submit">Buscar</button></div></form>' + comum;
+  } else {
+    html = '<h3>Responder à formadora</h3><label class="field"><span>Situação</span><select id="fcSit"><option value="RESOLVIDO">Resolvido</option><option value="NAO_PROCEDE">Não procede</option></select></label>' +
+      '<label class="field"><span>Resposta (a formadora vê)</span><textarea id="fcResposta" maxlength="500" rows="3"></textarea></label>';
+  }
+  $('fcCorrecao').innerHTML = html;
+  if (f.modo === 'INCLUIR') encontrosDaEscola();
+  if (f.presencas) totalPresencas();
+  $('fcAprovar').textContent = f.modo === 'RESPONDER' ? 'Enviar resposta' : 'Aprovar e gerar agora';
+  $('fcNaoProcede').hidden = f.modo === 'RESPONDER';
+  $('fcJaTem').hidden = !f.jaTinha;
+  // Nome dos radios da ficha não pode colidir com o modal da Base.
+  $('fcCorrecao').querySelectorAll('input[name="pessoaBase"]').forEach(i => { i.name = 'pessoaFicha'; });
+}
+$('fcCorrecao').addEventListener('submit', ev => {
+  if (ev.target.id !== 'fcFormBusca') return;
+  ev.preventDefault();
+  chamar('ADM_buscarBase', { termo: $('fcTermo').value.trim() }, 'Buscando na Base…').then(lista => {
+    $('fcEscolhas').innerHTML = lista.length ? lista.map(c => escolha(c, lista.length === 1)).join('').replace(/name="pessoaBase"/g, 'name="pessoaFicha"')
+      : '<li class="vazio">Ninguém encontrado. Tente outro sobrenome ou o CPF.</li>';
+  }).catch(e => erroModal('fcMsg', e));
+});
+$('fcGrade').addEventListener('click', ev => { const b = ev.target.closest('[data-fcpdf]'); if (b) abrirPdf(b.dataset.fcpdf); });
+$('fcAprovar').addEventListener('click', () => {
+  if (!FICHA) return;
+  const f = FICHA, p = f.pedido, btn = $('fcAprovar');
+  $('fcMsg').innerHTML = '';
+  if (f.modo === 'RESPONDER'){
+    btn.disabled = true;
+    return chamar('ADM_responderPedido', { id: p.id, situacao: $('fcSit').value, resposta: $('fcResposta').value.trim() }, 'Enviando…')
+      .then(r => resultadoFicha(true, r.mensagem, null)).catch(e => erroModal('fcMsg', e)).finally(() => { btn.disabled = false; });
+  }
+  const req = { modo: f.modo, idPedido: p.id, motivo: $('fcMotivo').value.trim(), resposta: $('fcResposta').value.trim(),
+    ch: $('fcCh') ? $('fcCh').value.trim() : '' };
+  if (f.presencas){
+    req.marcas = marcasDaFicha();
+    if (totalPresencas() <= 0) return erroModal('fcMsg', /^CERT_ETAPA_2/.test(f.aba || '') ? 'Marque pelo menos um encontro.' : 'Marque pelo menos uma atividade.');
+  }
+  if (f.modo === 'REEMITIR'){ req.idCertificado = f.certificado.id; req.nomeDaBase = $('fcNomeBase').checked; }
+  else if (f.modo === 'INCLUIR'){
+    const r = document.querySelector('input[name="pessoaFicha"]:checked');
+    if (!r) return erroModal('fcMsg', 'Escolha a pessoa na lista (ou busque na Base).');
+    if (!$('fcEscola').value) return erroModal('fcMsg', 'Escolha a escola.');
+    if (!f.presencas) return erroModal('fcMsg', 'Marque os encontros.');
+    req.ref = r.value; req.aba = f.aba; req.escola = $('fcEscola').value;
+  }
+  else {
+    const r = document.querySelector('input[name="pessoaFicha"]:checked');
+    if (!r) return erroModal('fcMsg', 'Escolha a pessoa na lista (ou busque na Base).');
+    req.ref = r.value; req.aba = f.aba; req.chave = f.lista.chave;
+  }
+  btn.disabled = true;
+  chamar('ADM_aprovarGerar', req, 'Gravando e gerando o certificado…')
+    .then(r => r.duplicado ? resultadoDuplicado(r) : resultadoFicha(r.ok, r.mensagem, r.idCertificado))
+    .catch(e => erroModal('fcMsg', e)).finally(() => { btn.disabled = false; });
+});
+$('fcJaTem').addEventListener('click', () => {
+  if (!FICHA || !FICHA.certificado) return;
+  const c = FICHA.certificado;
+  chamar('ADM_responderPedido', { id: FICHA.pedido.id, situacao: 'RESOLVIDO',
+    resposta: 'A pessoa já tem o certificado ' + c.id + ' (' + c.ch + ') nesta formação. Ele pode ser aberto na Área do Formador.' }, 'Enviando…')
+    .then(() => resultadoFicha(true, 'Respondido: já tem o certificado ' + c.id + '.', c.id)).catch(e => erroModal('fcMsg', e));
+});
+$('fcNaoProcede').addEventListener('click', () => {
+  if (!FICHA) return;
+  const resp = $('fcResposta') ? $('fcResposta').value.trim() : '';
+  if (resp.length < 3){ erroModal('fcMsg', 'Escreva na "Resposta para a formadora" por que não procede.'); if ($('fcResposta')) $('fcResposta').focus(); return; }
+  chamar('ADM_responderPedido', { id: FICHA.pedido.id, situacao: 'NAO_PROCEDE', resposta: resp }, 'Enviando…')
+    .then(r => resultadoFicha(true, 'Pedido marcado como "não procede". ' + r.mensagem, null)).catch(e => erroModal('fcMsg', e));
+});
+function resultadoFicha(ok, texto, idCert){
+  const box = $('fcResultado');
+  box.className = 'fc-resultado' + (ok ? '' : ' erro');
+  const prox = proximoPedido();
+  box.innerHTML = '<strong>' + (ok ? '✓ ' : '! ') + esc(texto) + '</strong>' +
+    '<div class="acoes-linha" style="justify-content:flex-start">' +
+    (idCert ? '<button class="button button-ghost" type="button" data-fcpdf2="' + esc(idCert) + '">Abrir o novo PDF</button>' : '') +
+    (prox ? '<button class="button button-primary" type="button" data-proximo="' + esc(prox) + '">Próximo pedido →</button>' : '') +
+    '<button class="button button-ghost" type="button" data-fechar="modalFicha">Voltar para a caixa</button></div>';
+  box.hidden = false; $('fcAcoes').hidden = true; $('fcCorrecao').innerHTML = ''; $('fcCorrecao').style.display = 'none';
+  if (CAIXA) { CAIXA.correcoes = CAIXA.correcoes.filter(c => c.id !== FICHA.pedido.id); desenharCaixa(); $('cxNCorr').textContent = CAIXA.correcoes.length; }
+  box.scrollIntoView({ block: 'nearest' });
+}
+/* A pessoa já tinha certificado por outra linha (assinou duas vezes, de jeitos diferentes). */
+function resultadoDuplicado(r){
+  const box = $('fcResultado');
+  box.className = 'fc-resultado erro';
+  box.innerHTML = '<strong>' + esc(r.mensagem) + '</strong>' +
+    '<span>Confira as horas no PDF. Se faltou somar a participação desta linha, use "Ajustar horas e reemitir". Se está certo, responda à formadora.</span>' +
+    '<div class="acoes-linha" style="justify-content:flex-start">' +
+    (r.idCertificado ? '<button class="button button-ghost" type="button" data-fcpdf2="' + esc(r.idCertificado) + '">Abrir o PDF</button>' : '') +
+    '<button class="button button-ghost" type="button" data-reabrir="1">Ajustar horas e reemitir</button>' +
+    (r.idCertificado ? '<button class="button button-primary" type="button" data-jatem="' + esc(r.idCertificado) + '" data-ch="' + esc(r.ch || '') + '">Responder: já tem certificado</button>' : '') +
+    '</div>';
+  box.hidden = false; $('fcAcoes').hidden = true; $('fcCorrecao').innerHTML = ''; $('fcCorrecao').style.display = 'none';
+  box.scrollIntoView({ block: 'nearest' });
+}
+$('fcResultado').addEventListener('click', ev => {
+  const re = ev.target.closest('[data-reabrir]'), jt = ev.target.closest('[data-jatem]');
+  if (re && FICHA) abrirFicha(FICHA.pedido.id);
+  if (jt && FICHA) chamar('ADM_responderPedido', { id: FICHA.pedido.id, situacao: 'RESOLVIDO',
+    resposta: 'A pessoa já tem o certificado ' + jt.dataset.jatem + (jt.dataset.ch ? ' (' + jt.dataset.ch + ')' : '') + ' nesta formação. Ele pode ser aberto na Área do Formador.' }, 'Enviando…')
+    .then(() => resultadoFicha(true, 'Respondido: já tem o certificado ' + jt.dataset.jatem + '.', jt.dataset.jatem)).catch(e => erroModal('fcMsg', e));
+});
+function proximoPedido(){ const c = CAIXA ? CAIXA.correcoes.find(x => !FICHA || x.id !== FICHA.pedido.id) : null; return c ? c.id : ''; }
+$('fcResultado').addEventListener('click', ev => {
+  const a = ev.target.closest('[data-fcpdf2]'), n = ev.target.closest('[data-proximo]');
+  if (a) abrirPdf(a.dataset.fcpdf2);
+  if (n) abrirFicha(n.dataset.proximo);
+});
+document.addEventListener('click', ev => { if (ev.target.closest('[data-fechar="modalFicha"]') && CAIXA) carregarCaixa(true); });
+
+/* --- pedido de certificado de evento --- */
+function abrirSol(id){
+  const s = CAIXA.eventos.find(x => x.id === id); if (!s) return;
+  alvoSol = s;
+  $('solKicker').textContent = 'Pedido de certificado · ' + s.id + ' · enviado em ' + s.enviado;
+  $('solTitulo').textContent = s.evento;
+  $('solDados').innerHTML = [['Quem pediu', s.solicitante], ['Tipo', s.tipo], ['Data', [s.data, s.outrasDatas].filter(Boolean).join(' · ')], ['Turno', s.turno],
+    ['Carga horária', s.ch ? s.ch + ' h' : ''], ['Local', s.local], ['Ministrou', s.formadores], ['Público', s.publico], ['Participantes', s.participantes],
+    ['Entra na Etapa 1', s.etapa1], ['Cert. de formador', s.certFormador], ['Lista de presença', s.lista || (s.link ? 'link informado' : 'sem link')],
+    ['Link', s.link], ['Observações', s.observacoes], ['Informações enviadas', s.complementos]]
+    .filter(p => p[1]).map(p => '<dt>' + esc(p[0]) + '</dt><dd>' + (p[0] === 'Link' ? '<a href="' + esc(p[1]) + '" target="_blank" rel="noopener">abrir a lista</a>' : esc(p[1]).replace(/\n/g, '<br>')) + '</dd>').join('');
+  $('solSituacao').innerHTML = Object.keys(SIT_SOL).map(k => '<option value="' + k + '"' + (k === s.situacao ? ' selected' : '') + '>' + esc(SIT_SOL[k][0]) + '</option>').join('');
+  $('solResposta').value = s.resposta || ''; $('solMsg').innerHTML = '';
+  abrir('modalSol');
+}
+$('solSalvar').addEventListener('click', () => {
+  const btn = $('solSalvar'); btn.disabled = true;
+  chamar('ADM_responderSolicitacao', { id: alvoSol.id, situacao: $('solSituacao').value, resposta: $('solResposta').value.trim() }, 'Salvando…')
+    .then(r => { fechar('modalSol'); aviso(r.mensagem); carregarCaixa(true); })
+    .catch(e => erroModal('solMsg', e)).finally(() => { btn.disabled = false; });
+});
+
+/* ================= GERAR EVENTO ================= */
+let EV_LISTA = null, EV_OPC = null, EV_SOL = '';
+function carregarOpcoesEvento(){
+  if (EV_OPC) return Promise.resolve(EV_OPC);
+  return chamar('ADM_eventoOpcoes', reqEv({}), false).then(o => {
+    EV_OPC = o;
+    const rot = { PALESTRA: 'Palestra', 'ENCONTRO FORMATIVO': 'Encontro formativo', SEMINARIO: 'Seminário', OFICINA: 'Oficina', CURSO: 'Curso', 'REUNIAO FORMATIVA': 'Reunião formativa' };
+    $('evTipo').innerHTML = o.tipos.map(t => '<option value="' + esc(t) + '">' + esc(rot[t] || t) + '</option>').join('');
+    $('evModalidade').innerHTML = o.modalidades.map(m => '<option>' + esc(m) + '</option>').join('');
+    return o;
+  });
+}
+$('evModelo').addEventListener('change', () => { $('evModeloLinkCampo').hidden = $('evModelo').value !== 'OUTRO'; });
+$('evLer').addEventListener('click', () => {
+  $('evMsg').innerHTML = '';
+  chamar('ADM_eventoLerLista', reqEv({ link: $('evLink').value.trim() }), 'Lendo a lista…').then(r => {
+    EV_LISTA = r;
+    $('evAba').innerHTML = r.abas.map((a, k) => '<option value="' + k + '">' + esc(a.nome) + ' (' + a.linhas + ' linhas)</option>').join('');
+    montarColunasEvento();
+    $('evColunas').hidden = false;
+    if (!$('evNome').value) $('evNome').value = r.titulo.replace(/\s*\(respostas\)\s*$/i, '');
+  }).catch(e => erroModal('evMsg', e));
+});
+function montarColunasEvento(){
+  const a = EV_LISTA.abas[Number($('evAba').value) || 0];
+  const op = (vazio) => (vazio ? '<option value="-1">(não tem)</option>' : '') + a.cabecalho.map((h, i) => '<option value="' + i + '">' + esc(h || 'coluna ' + (i + 1)) + '</option>').join('');
+  $('evColNome').innerHTML = op(false); $('evColCpf').innerHTML = op(true); $('evColEscola').innerHTML = op(true);
+  $('evColNome').value = String(Math.max(0, a.palpite.nome)); $('evColCpf').value = String(a.palpite.cpf); $('evColEscola').value = String(a.palpite.escola);
+  $('evInfoLista').textContent = 'Planilha "' + EV_LISTA.titulo + '" · ' + a.linhas + ' resposta(s). Confira se as colunas estão certas.';
+  $('evResultado').hidden = true;
+}
+$('evAba').addEventListener('change', montarColunasEvento);
+['evColNome', 'evColCpf', 'evColEscola'].forEach(id => $(id).addEventListener('change', () => { $('evResultado').hidden = true; }));
+function dadosEvento(){
+  const a = EV_LISTA ? EV_LISTA.abas[Number($('evAba').value) || 0] : null;
+  return { link: $('evLink').value.trim(), aba: a ? a.nome : '', colNome: $('evColNome').value, colCpf: $('evColCpf').value, colEscola: $('evColEscola').value,
+    nomeEvento: $('evNome').value.trim(), titulo: $('evTitulo').value.trim(), tipo: $('evTipo').value, data: $('evData').value, ch: $('evCh').value.trim(),
+    palestrante: $('evPalestrante').value.trim(), local: $('evLocal').value.trim(), modalidade: $('evModalidade').value, publico: $('evPublico').value.trim(),
+    modeloLink: $('evModelo').value === 'OUTRO' ? $('evModeloLink').value.trim() : '', idSolicitacao: EV_SOL, iniciarFila: $('evIniciar').checked,
+    turno: $('evTurno').value, idGestor: OPERADOR ? OPERADOR.id : '' };
+}
+$('evSimular').addEventListener('click', () => {
+  $('evMsg').innerHTML = '';
+  if (!EV_LISTA) return erroModal('evMsg', 'Primeiro leia a lista (passo 1).');
+  chamar('ADM_eventoSimular', dadosEvento(), 'Conferindo cada linha com a Base…').then(r => {
+    $('evNServ').textContent = r.servidores; $('evNExt').textContent = r.externos; $('evNPend').textContent = r.pendentes.length; $('evNDup').textContent = r.duplicados;
+    $('evPendentes').innerHTML = r.pendentes.map(p => '<li><div><strong>' + esc(p.nome) + '</strong><small>' + esc([p.escola, p.motivo].filter(Boolean).join(' · ')) + '</small></div></li>').join('');
+    $('evResultado').hidden = false;
+  }).catch(e => erroModal('evMsg', e));
+});
+/* --- destino: certificado próprio ou Etapa I (25/11/2026) --- */
+function destinoEv(){ const r = document.querySelector('input[name="evDestino"]:checked'); return r ? r.value : 'PROPRIO'; }
+function ajustarDestino(){
+  const e1 = destinoEv() === 'ETAPA1';
+  document.querySelectorAll('[data-so-proprio]').forEach(el => { el.hidden = e1; });
+  document.querySelectorAll('[data-so-etapa1]').forEach(el => { el.hidden = !e1; });
+  if (!e1) $('evProva').hidden = PERFIL !== 'FORMADOR';
+  $('evNomeRotulo').textContent = e1 ? 'Tema do evento (como sai no verso da Etapa I)' : 'Nome do evento';
+}
+document.querySelectorAll('input[name="evDestino"]').forEach(r => r.addEventListener('change', ajustarDestino));
+let EV_PROVA = null;
+$('evProva').addEventListener('click', () => {
+  $('evMsg').innerHTML = '';
+  if (!EV_LISTA) return erroModal('evMsg', 'Primeiro leia a lista (passo 1).');
+  const btn = $('evProva'); btn.disabled = true;
+  chamar('EVF_criarComProva', dadosEvento(), 'Criando o evento e gerando a prova (pode levar 1 minuto)…').then(r => {
+    EV_PROVA = r;
+    $('evProvaBox').hidden = false;
+    $('evProvaTxt').innerHTML = r.prova ? 'Prova pronta: certificado de <b>' + esc(r.prova.participante) + '</b>. Abra e confira. Se estiver certo, gere todos; se não, descarte, corrija e crie de novo.'
+      : esc(r.mensagem);
+    $('evProvaAbrir').hidden = !r.prova;
+    btn.hidden = true;
+  }).catch(e => erroModal('evMsg', e)).finally(() => { btn.disabled = false; });
+});
+$('evProvaAbrir').addEventListener('click', () => {
+  const janela = window.open('', '_blank');
+  chamar('EVF_abrirProva', reqEv({ aba: EV_PROVA.aba }), 'Abrindo a prova…').then(r => {
+    const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(r.pdf), c => c.charCodeAt(0))], { type: 'application/pdf' }));
+    if (janela && !janela.closed) janela.location.href = url;
+    else { const a = document.createElement('a'); a.href = url; a.download = r.arquivo; a.click(); }
+  }).catch(e => { if (janela) janela.close(); erroModal('evMsg', e); });
+});
+$('evLiberar').addEventListener('click', () => {
+  const btn = $('evLiberar'); btn.disabled = true;
+  chamar('EVF_liberar', reqEv({ aba: EV_PROVA.aba }), 'Liberando…').then(r => {
+    $('evProvaBox').hidden = true; $('evMsg').innerHTML = '<p class="alert is-success">' + esc(r.mensagem) + '</p>';
+    limparEvento();
+  }).catch(e => erroModal('evMsg', e)).finally(() => { btn.disabled = false; });
+});
+$('evDescartar').addEventListener('click', () => {
+  const btn = $('evDescartar'); btn.disabled = true;
+  chamar('EVF_descartar', reqEv({ aba: EV_PROVA.aba }), 'Descartando…').then(r => {
+    $('evProvaBox').hidden = true; EV_PROVA = null; $('evProva').hidden = false;
+    $('evMsg').innerHTML = '<p class="alert">' + esc(r.mensagem) + '</p>';
+  }).catch(e => erroModal('evMsg', e)).finally(() => { btn.disabled = false; });
+});
+$('evEtapa1').addEventListener('click', () => {
+  $('evMsg').innerHTML = '';
+  if (!EV_LISTA) return erroModal('evMsg', 'Primeiro leia a lista (passo 1).');
+  const btn = $('evEtapa1'); btn.disabled = true;
+  chamar('EVF_lancarEtapa1', dadosEvento(), 'Lançando na lista da Etapa I…').then(r => {
+    $('evMsg').innerHTML = '<p class="alert is-success">' + esc(r.mensagem) + '</p>';
+    limparEvento();
+  }).catch(e => erroModal('evMsg', e)).finally(() => { btn.disabled = false; });
+});
+function limparEvento(){
+  EV_LISTA = null; EV_PROVA = null; $('evColunas').hidden = true; $('evResultado').hidden = true;
+  ['evLink', 'evNome', 'evTitulo', 'evData', 'evCh', 'evPalestrante', 'evLocal', 'evPublico'].forEach(id => { $(id).value = ''; });
+  $('evTurno').value = ''; $('evProva').hidden = PERFIL !== 'FORMADOR' || destinoEv() === 'ETAPA1';
+}
+$('evCriar').addEventListener('click', () => {
+  $('evMsg').innerHTML = '';
+  if (!EV_LISTA) return erroModal('evMsg', 'Primeiro leia a lista (passo 1).');
+  const btn = $('evCriar'); btn.disabled = true;
+  chamar('ADM_eventoCriar', dadosEvento(), 'Criando o evento…').then(r => {
+    $('evMsg').innerHTML = '<p class="alert is-success">' + esc(r.mensagem) + '</p>';
+    aviso('Evento criado.'); EV_SOL = ''; $('evOrigem').hidden = true;
+    INI.formacoes.push({ aba: r.aba, nome: r.aba });
+    GERAL = null;
+  }).catch(e => erroModal('evMsg', e)).finally(() => { btn.disabled = false; });
+});
+function irParaEvento(s){
+  carregarOpcoesEvento().then(() => {
+    EV_SOL = s ? s.id : ''; EV_LISTA = null; $('evColunas').hidden = true; $('evResultado').hidden = true; $('evMsg').innerHTML = '';
+    if (s){
+      alerta('evOrigem', 'A partir do pedido ' + s.id + ' (' + s.solicitante + '). Confira os dados antes de gerar.', '');
+      $('evLink').value = s.link || ''; $('evNome').value = s.evento || ''; $('evTitulo').value = '';
+      const m = String(s.data || '').match(/(\d{2})\/(\d{2})\/(\d{4})/); $('evData').value = m ? m[3] + '-' + m[2] + '-' + m[1] : '';
+      $('evCh').value = s.ch || ''; $('evPalestrante').value = s.formadores || ''; $('evLocal').value = s.local || ''; $('evPublico').value = s.publico || '';
+      const t = semAcento(s.tipo).toUpperCase(); const tp = EV_OPC.tipos.find(x => t.indexOf(x.split(' ')[0]) >= 0); if (tp) $('evTipo').value = tp;
+    }
+    irPara('evento');
+    if (s && s.link) $('evLer').click();
+  });
+}
+$('solGerar').addEventListener('click', () => { const s = alvoSol; fechar('modalSol'); irParaEvento(s); });
+
+/* ================= 1. VISÃO GERAL ================= */
+function desenharGeral(g){
+  GERAL = g;
+  $('tEmitidos').textContent = g.total.emitidos; $('tFaltam').textContent = g.total.faltam;
+  $('tPendentes').textContent = g.total.pendentes; $('tPedidos').textContent = g.total.pedidos;
+  $('contaPedidos').hidden = !g.total.pedidos; $('contaPedidos').textContent = g.total.pedidos;
+  $('filaEstado').outerHTML = '<span class="pill ' + (ESTADO_FILA[g.estado] || ESTADO_FILA.PARADA)[1] + '" id="filaEstado">' + esc((ESTADO_FILA[g.estado] || [g.estado])[0]) + '</span>';
+  $('filaInfo').textContent = (g.estado === 'RODANDO' && !g.temGatilho ? ' · sem lote agendado (o vigia reagenda)' : '') +
+    (g.temVigia ? '' : ' · vigia não instalado') + ' · atualizado às ' + g.agora.slice(-5);
+  $('listaFormacoes').innerHTML = g.formacoes.map(f => {
+    const st = STATUS_FILA[f.status] || [f.status, 'pill-info'];
+    return '<li><div><strong>' + esc(f.nome) + '</strong><small>' + esc(f.aba) + '</small>' +
+      '<div class="numeros"><span><b>' + n(f.emitidos) + '</b> emitidos</span><span><b>' + n(f.faltam) + '</b> na fila</span>' +
+      '<span><b>' + n(f.pendentes) + '</b> não gerados</span>' + (f.pedidos ? '<span><b>' + f.pedidos + '</b> pedido(s)</span>' : '') + '</div>' +
+      (f.mensagem && (f.status === 'ERRO' || f.status === 'BLOQUEADO') ? '<div class="detalhe">' + esc(f.mensagem) + '</div>' : '') +
+      '</div><div class="lado">' + pill(st) + '<div class="acoes-linha">' +
+      ((f.pendentes || f.status === 'FORA_DA_FILA' || f.status === 'BLOQUEADO') ? '<button class="button button-ghost" type="button" data-ver="' + esc(f.aba) + '">Ver não gerados</button>' : '') +
+      '<button class="button button-ghost" type="button" data-fila="' + esc(f.aba) + '">' + (f.status === 'FORA_DA_FILA' ? 'Pôr na fila' : 'Atualizar na fila') + '</button>' +
+      '</div></div></li>';
+  }).join('');
+}
+function carregarGeral(txt){ return chamar('ADM_visaoGeral', undefined, txt || 'Lendo a fila…').then(desenharGeral).catch(e => aviso(msgErro(e))); }
+$('btnAtualizar').addEventListener('click', () => carregarGeral());
+$('btnIniciar').addEventListener('click', () => chamar('ADM_filaIniciar', undefined, 'Iniciando a fila…').then(g => { desenharGeral(g); aviso('Fila iniciada. O primeiro lote começa em instantes.'); }).catch(e => aviso(msgErro(e))));
+$('btnPausar').addEventListener('click', () => chamar('ADM_filaPausar', undefined, 'Pausando…').then(g => { desenharGeral(g); aviso('Fila pausada.'); }).catch(e => aviso(msgErro(e))));
+$('listaFormacoes').addEventListener('click', ev => {
+  const ver = ev.target.closest('[data-ver]'), fila = ev.target.closest('[data-fila]');
+  if (ver){ $('pendAba').value = ver.dataset.ver; PEND = null; irPara('pendentes'); }
+  if (fila) mandarParaFila(fila.dataset.fila);
+});
+function mandarParaFila(aba){
+  return chamar('ADM_mandarParaFila', aba, 'Conferindo a formação…').then(r => {
+    aviso((STATUS_FILA[r.status] || [r.status])[0] + ': ' + r.mensagem);
+    carregarGeral('Atualizando…');
+  }).catch(e => aviso(msgErro(e)));
+}
+
+function desenharAtalhos(links){
+  const a = [
+    [PORTAL + 'semec.html', 'Área da SEMEC', 'Ferramentas da SEMEC', false],
+    ['https://formacaocontinuada-hue.github.io/area-da-escola/', 'Área da Escola', 'O que a escola vê', false],
+    ['https://formacaocontinuada-hue.github.io/area-do-formador/', 'Área do Formador', 'O que a formadora vê', false],
+    ['https://formacaocontinuada-hue.github.io/quadro-de-servidores/', 'Quadro de servidores', 'Base de servidores', false],
+    ['https://formacaocontinuada-hue.github.io/central-certificados-semec/validar-certificado.html', 'Validar certificado', 'Validação pública', false]
+  ];
+  $('atalhos').innerHTML = a.map(x => '<a href="' + esc(x[0]) + '"' + ('') + '>' + esc(x[1]) + '<small>' + esc(x[2]) + '</small></a>').join('');
+}
+
+/* ================= 2. NÃO GERADOS ================= */
+function abrirPendentes(aba){
+  PEND = null; $('listaPend').innerHTML = ''; $('pendVazio').hidden = true; $('painelNaoEmitir').hidden = true; alerta('pendStatus', '');
+  $('tituloPend').textContent = (INI.formacoes.find(f => f.aba === aba) || {}).nome || aba;
+  return chamar('ADM_naoGerados', aba, 'Conferindo a formação…').then(r => {
+    if ($('pendAba').value !== aba) return;
+    PEND = r;
+    const motivos = {};
+    r.itens.forEach(i => { motivos[i.codigo] = i.motivo; });
+    $('pendMotivo').innerHTML = '<option value="">Todos (' + r.itens.length + ')</option>' + Object.keys(motivos).map(k =>
+      '<option value="' + esc(k) + '">' + esc(motivos[k]) + ' (' + r.itens.filter(i => i.codigo === k).length + ')</option>').join('');
+    alerta('pendStatus', r.itens.length ? r.itens.length + ' não gerado(s) de ' + r.total + ' linhas. ' + r.aEmitir + ' prontos para emitir.' : '', '');
+    desenharPend();
+    $('painelNaoEmitir').hidden = !r.naoEmitir.length;
+    $('listaNaoEmitir').innerHTML = r.naoEmitir.map(x => '<li><div><strong>' + esc(x.nome) + '</strong><div class="motivo">' + esc(x.motivo) + '</div></div>' +
+      '<div class="lado"><div class="acoes-linha"><button class="button button-ghost" type="button" data-desfazer="' + esc(x.chave) + '">Desfazer</button></div></div></li>').join('');
+  }).catch(e => alerta('pendStatus', msgErro(e), 'error'));
+}
+$('pendAba').addEventListener('change', ev => abrirPendentes(ev.target.value));
+$('pendMotivo').addEventListener('change', () => desenharPend());
+$('pendFiltro').addEventListener('input', () => desenharPend());
+$('btnPendFila').addEventListener('click', () => mandarParaFila($('pendAba').value).then(() => abrirPendentes($('pendAba').value)));
+
+function desenharPend(){
+  if (!PEND) return;
+  const m = $('pendMotivo').value, t = semAcento($('pendFiltro').value.trim());
+  const lista = PEND.itens.filter(i => (!m || i.codigo === m) && (!t || semAcento(i.nome + ' ' + i.escola + ' ' + i.grupo).includes(t)));
+  $('listaPend').innerHTML = lista.map(i => {
+    const info = [i.escola, i.grupo, i.ch ? i.ch + ' h na lista' : '', 'linha ' + i.linha].filter(Boolean).join(' · ');
+    const vr = i.varredura;
+    const sugVar = vr && vr.ref ? '<button class="button button-primary" type="button" data-var="1" data-chave="' + esc(i.chave) + '">Confirmar: é ' + esc(vr.nome) + '</button>' : '';
+    const sug = sugVar + i.sugestoes.filter(s => !vr || s.ref !== vr.ref).map((s, k) => '<button class="button ' + (sugVar ? 'button-ghost' : 'button-primary') + '" type="button" data-sug="' + i.sugestoes.indexOf(s) + '" data-chave="' + esc(i.chave) + '">É ' + esc(s.nome) + '</button>').join('');
+    const caixaVar = vr ? '<div class="sug-varredura"><b>Sugestão da varredura (' + esc(vr.confianca) + '):</b> ' + esc(vr.nome) + ' — ' + esc(vr.motivo) +
+      (vr.erro ? ' <b>' + esc(vr.erro) + '</b>' : '') + '</div>' : '';
+    return '<li><div><strong>' + esc(i.nome || '(sem nome)') + '</strong>' + (info ? '<small>' + esc(info) + '</small>' : '') +
+      '<div class="motivo">' + esc(i.motivo) + '</div>' + caixaVar + (i.detalhe ? '<div class="detalhe">' + esc(i.detalhe) + '</div>' : '') +
+      (i.pedido ? '<div class="nota-pedido"><b>Pedido de ' + esc(i.pedido.formadora) + '</b> (' + esc(TIPOS_PEDIDO[i.pedido.tipo] || i.pedido.tipo) + '): ' + esc(i.pedido.descricao) +
+        (i.pedido.nomeCompleto ? ' — nome informado: ' + esc(i.pedido.nomeCompleto) : '') + (i.pedido.temCpf ? ' — com CPF' : '') + '</div>' : '') +
+      '</div><div class="lado"><div class="acoes-linha">' + sug +
+      '<button class="button button-ghost" type="button" data-base="' + esc(i.chave) + '">Escolher na Base</button>' +
+      '<button class="button button-ghost" type="button" data-nao="' + esc(i.chave) + '">Não emitir</button></div></div></li>';
+  }).join('');
+  $('pendVazio').hidden = lista.length > 0;
+  $('pendVazioTxt').textContent = PEND.itens.length ? 'Ninguém com esse filtro.' : 'Todos desta formação estão identificados.';
+}
+$('listaPend').addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b || !PEND) return;
+  const chave = b.dataset.chave || b.dataset.base || b.dataset.nao;
+  const i = PEND.itens.find(x => x.chave === chave); if (!i) return;
+  if (b.dataset.var !== undefined) abrirBase(i, { ref: i.varredura.ref, nome: i.varredura.nome, idBase: i.varredura.idBase, origem: 'Sugestão da varredura de 18/11', motivo: 'Varredura 18/11: ' + i.varredura.motivo });
+  else if (b.dataset.sug !== undefined) abrirBase(i, i.sugestoes[Number(b.dataset.sug)]);
+  else if (b.dataset.base !== undefined) abrirBase(i, null);
+  else if (b.dataset.nao !== undefined) abrirNao(i);
+});
+$('listaNaoEmitir').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-desfazer]'); if (!b) return;
+  chamar('ADM_desfazerNaoEmitir', { aba: PEND.aba, chave: b.dataset.desfazer }, 'Desfazendo…')
+    .then(r => { aviso(r.mensagem); abrirPendentes(PEND.aba); }).catch(e => aviso(msgErro(e)));
+});
+
+/* --- escolher na Base --- */
+function abrirBase(i, sugestao){
+  alvoBase = i;
+  $('basePessoa').innerHTML = 'Na lista: <strong style="display:inline">' + esc(i.nome) + '</strong><br><small>' + esc(PEND.nome) + ' · ' + esc(i.motivo) + '</small>';
+  $('baseTermo').value = ''; $('baseMotivo').value = ''; $('baseChValor').value = ''; $('baseMsg').innerHTML = '';
+  $('baseCh').hidden = !PEND.permiteCh;
+  if (sugestao){
+    $('baseResultados').innerHTML = escolha({ ref: sugestao.ref, nome: sugestao.nome, cpf: '', escolas: sugestao.origem || 'Sugestão da conferência',
+      idSrv: sugestao.idBase || (/^ID:/.test(sugestao.ref) ? sugestao.ref.replace(/^ID:/, '') : '') }, true);
+    if (sugestao.motivo) $('baseMotivo').value = sugestao.motivo.slice(0, 300);
+  } else if (i.pedido){
+    $('baseResultados').innerHTML = '<li class="vazio">Buscando com os dados do pedido…</li>';
+    chamar('ADM_buscarBase', { idPedido: i.pedido.id }, false).then(desenharEscolhas).catch(() => desenharEscolhas([]));
+  } else {
+    $('baseTermo').value = i.nome.replace(/\(.*\)/, '').trim();
+    $('baseResultados').innerHTML = '<li class="vazio">Busque a pessoa pelo nome ou pelo CPF.</li>';
+  }
+  abrir('modalBase');
+  setTimeout(() => $('baseTermo').focus(), 50);
+}
+function escolha(p, marcado){
+  return '<li><label><input type="radio" name="pessoaBase" value="' + esc(p.ref) + '"' + (marcado ? ' checked' : '') + '>' +
+    '<span><strong>' + esc(p.nome) + '</strong></span>' +
+    '<small>' + [p.idSrv, p.cpf, p.vinculo, p.escolas].filter(Boolean).map(esc).join(' · ') + '</small></label></li>';
+}
+function desenharEscolhas(lista){
+  $('baseResultados').innerHTML = lista.length ? lista.map((p, k) => escolha(p, lista.length === 1 && k === 0)).join('')
+    : '<li class="vazio">Ninguém encontrado. Tente outro sobrenome ou o CPF.</li>';
+}
+$('formBase').addEventListener('submit', ev => {
+  ev.preventDefault();
+  $('baseMsg').innerHTML = '';
+  chamar('ADM_buscarBase', { termo: $('baseTermo').value.trim() }, 'Buscando na Base…').then(desenharEscolhas).catch(e => erroModal('baseMsg', e));
+});
+$('baseConfirmar').addEventListener('click', () => {
+  const r = document.querySelector('input[name="pessoaBase"]:checked');
+  if (!r) return erroModal('baseMsg', 'Escolha a pessoa na lista.');
+  const btn = $('baseConfirmar'); btn.disabled = true;
+  const agora = $('baseGerarAgora').checked;
+  const dados = { aba: PEND.aba, chave: alvoBase.chave, ref: r.value, ch: $('baseChValor').value.trim(),
+    motivo: $('baseMotivo').value.trim() || 'Pessoa confirmada pela SEMEC', idPedido: alvoBase.pedido ? alvoBase.pedido.id : '' };
+  (agora ? chamar('ADM_aprovarGerar', Object.assign({ modo: 'RESOLVER' }, dados), 'Gravando e gerando o certificado…')
+         : chamar('ADM_resolverPendente', dados, 'Gravando a correção…'))
+    .then(res => {
+      fechar('modalBase'); aviso(res.mensagem);
+      PEND.itens = PEND.itens.filter(x => x.chave !== alvoBase.chave);
+      desenharPend();
+    }).catch(e => erroModal('baseMsg', e)).finally(() => { btn.disabled = false; });
+});
+
+/* --- não emitir --- */
+function abrirNao(i){
+  alvoNao = i;
+  $('naoPessoa').innerHTML = 'Na lista: <strong style="display:inline">' + esc(i.nome) + '</strong><br><small>' + esc(PEND.nome) + '</small>';
+  $('naoMotivo').value = ''; $('naoMsg').innerHTML = '';
+  abrir('modalNao'); setTimeout(() => $('naoMotivo').focus(), 50);
+}
+$('naoConfirmar').addEventListener('click', () => {
+  const btn = $('naoConfirmar'); btn.disabled = true;
+  chamar('ADM_naoEmitir', { aba: PEND.aba, chave: alvoNao.chave, motivo: $('naoMotivo').value.trim(), idPedido: alvoNao.pedido ? alvoNao.pedido.id : '' }, 'Gravando…')
+    .then(res => { fechar('modalNao'); aviso(res.mensagem); abrirPendentes(PEND.aba); })
+    .catch(e => erroModal('naoMsg', e)).finally(() => { btn.disabled = false; });
+});
+
+/* ================= 3. EMITIDOS ================= */
+const PILL_CERT = { 'ATIVO': ['Ativo', 'pill-ok'], 'SUBSTITUÍDO': ['Substituído', 'pill-muted'], 'CANCELADO': ['Cancelado', 'pill-danger'] };
+$('formEmit').addEventListener('submit', ev => { ev.preventDefault(); buscarEmitidos($('emitTermo').value.trim()); });
+function buscarEmitidos(termo){
+  alerta('emitStatus', '');
+  return chamar('ADM_buscarEmitidos', termo, 'Buscando…').then(lista => { EMIT = lista; desenharEmit(); })
+    .catch(e => { EMIT = []; desenharEmit(); alerta('emitStatus', msgErro(e), 'error'); });
+}
+function desenharEmit(){
+  $('listaEmit').innerHTML = EMIT.map(c => {
+    const info = [c.id, c.abaNome || c.etapa, c.escola, c.ch, c.data ? 'emitido em ' + c.data : ''].filter(Boolean).join(' · ');
+    return '<li><div><strong>' + esc(c.nome) + '</strong><small>' + esc(c.formacao) + '</small><small>' + esc(info) + '</small>' +
+      (c.pedido ? '<div class="nota-pedido"><b>Pedido de ' + esc(c.pedido.formadora) + '</b> (' + esc(TIPOS_PEDIDO[c.pedido.tipo] || c.pedido.tipo) + '): ' + esc(c.pedido.descricao) + '</div>' : '') +
+      (c.status === 'ATIVO' && !c.podeReemitir ? '<div class="detalhe">Sem a aba de origem no registro: reemissão só pelo gerador.</div>' : '') +
+      '</div><div class="lado">' + pill(PILL_CERT[c.status] || [c.status, 'pill-info']) + '<div class="acoes-linha">' +
+      (c.temPdf ? '<button class="button button-ghost" type="button" data-pdf="' + esc(c.id) + '">Abrir PDF</button>' : '') +
+      (c.podeReemitir ? '<button class="button button-primary" type="button" data-re="' + esc(c.id) + '">Reemitir</button>' : '') +
+      '</div></div></li>';
+  }).join('');
+  $('emitVazio').hidden = EMIT.length > 0 || !$('emitTermo').value;
+}
+$('listaEmit').addEventListener('click', ev => {
+  const p = ev.target.closest('[data-pdf]'), r = ev.target.closest('[data-re]');
+  if (p) abrirPdf(p.dataset.pdf);
+  if (r) abrirReemitir(EMIT.find(c => c.id === r.dataset.re));
+});
+function abrirPdf(id){
+  const janela = window.open('', '_blank'); // abre no clique, senão o navegador bloqueia
+  chamar('ADM_abrirPdf', id, 'Abrindo o certificado…').then(r => {
+    const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(r.pdf), c => c.charCodeAt(0))], { type: 'application/pdf' }));
+    if (janela && !janela.closed) janela.location.href = url;
+    else { const a = document.createElement('a'); a.href = url; a.download = r.arquivo; document.body.appendChild(a); a.click(); a.remove(); }
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }).catch(e => { if (janela) janela.close(); aviso(msgErro(e)); });
+}
+function abrirReemitir(c){
+  if (!c) return;
+  alvoRe = c;
+  $('rePessoa').innerHTML = '<strong style="display:inline">' + esc(c.nome) + '</strong> — ' + esc(c.id) + '<br><small>' + esc(c.formacao) + ' · ' + esc(c.ch) + '</small>';
+  $('reNomeBase').checked = true; $('reCh').value = ''; $('reMotivo').value = c.pedido ? (TIPOS_PEDIDO[c.pedido.tipo] || '') + ' (pedido ' + c.pedido.id + ')' : ''; $('reMsg').innerHTML = '';
+  $('reChBloco').hidden = !c.permiteCh; $('reChFixa').hidden = c.permiteCh || !!c.presencaPorItem;
+  $('rePresBloco').hidden = true; $('rePresBloco').innerHTML = ''; alvoRe.presencas = null;
+  abrir('modalReemitir'); setTimeout(() => $('reMotivo').focus(), 50);
+  // ProLEEI e Etapa II: a presença é marcada item por item (carga, percentual e verso ficam iguais).
+  if (c.presencaPorItem){
+    $('rePresBloco').hidden = false; $('rePresBloco').innerHTML = '<p class="aviso-verso">Carregando os encontros…</p>';
+    chamar('ADM_presencasDoCertificado', c.id, false).then(pr => {
+      if (alvoRe !== c) return;
+      if (!pr){ $('rePresBloco').innerHTML = '<p class="aviso-verso">Não achei a presença desta linha; a reemissão sai com a presença da lista.</p>'; return; }
+      alvoRe.presencas = pr;
+      $('rePresBloco').innerHTML = blocoPresencas(pr, null, 're');
+      totalPresencas('re');
+    }).catch(e => { $('rePresBloco').innerHTML = '<p class="aviso-verso">' + esc(msgErro(e)) + '</p>'; });
+  }
+}
+$('rePresBloco').addEventListener('change', ev => { if (ev.target.matches('#rePres [data-pres]')) totalPresencas('re'); });
+$('reConfirmar').addEventListener('click', () => {
+  const req = { id: alvoRe.id, motivo: $('reMotivo').value.trim(), nomeDaBase: $('reNomeBase').checked,
+    ch: alvoRe.permiteCh ? $('reCh').value.trim() : '', idPedido: alvoRe.pedido ? alvoRe.pedido.id : '' };
+  if (alvoRe.presencas && $('rePres')){
+    const m = marcasDaFicha('re'), antes = alvoRe.presencas.itens.map(x => x.marcado ? '1' : '0').join('');
+    if (totalPresencas('re') <= 0) return erroModal('reMsg', 'Marque pelo menos um encontro (com 0 h não há certificado).');
+    if (m !== antes) req.marcas = m;
+  }
+  const btn = $('reConfirmar'); btn.disabled = true;
+  chamar('ADM_reemitir', req, 'Substituindo o certificado…')
+    .then(res => { fechar('modalReemitir'); aviso(res.mensagem); buscarEmitidos($('emitTermo').value.trim() || alvoRe.id); })
+    .catch(e => erroModal('reMsg', e)).finally(() => { btn.disabled = false; });
+});
+
+/* --- correção em lote: nome diferente da Base --- */
+let LOTE_PREV = null;
+$('btnLotePrevia').addEventListener('click', () => {
+  $('loteBloco').hidden = true; alerta('loteStatus', '');
+  chamar('ADM_loteNomesPrevia', $('loteAba').value, 'Comparando com a Base…').then(r => {
+    LOTE_PREV = r;
+    alerta('loteStatus', r.diferentes.length ? r.diferentes.length + ' de ' + r.ativos + ' certificados ativos estão com nome diferente da Base.' +
+      (r.semBase ? ' ' + r.semBase + ' sem a pessoa na Base (ficam como estão).' : '') : 'Nenhum certificado desta formação está com nome diferente da Base.', r.diferentes.length ? '' : 'success');
+    $('loteLista').innerHTML = r.diferentes.map(d => '<li><label><input type="checkbox" name="loteId" value="' + esc(d.id) + '" checked>' +
+      '<span><strong>' + esc(d.nomeBase) + '</strong></span><small>No certificado: ' + esc(d.nomeCertificado) + ' · ' + esc(d.id) + (d.escola ? ' · ' + esc(d.escola) : '') + '</small></label></li>').join('');
+    $('loteTodos').checked = true;
+    $('loteBloco').hidden = !r.diferentes.length;
+  }).catch(e => alerta('loteStatus', msgErro(e), 'error'));
+});
+$('loteTodos').addEventListener('change', ev => document.querySelectorAll('input[name="loteId"]').forEach(i => { i.checked = ev.target.checked; }));
+$('btnLoteAplicar').addEventListener('click', () => {
+  const ids = [...document.querySelectorAll('input[name="loteId"]:checked')].map(i => i.value);
+  if (!ids.length) return aviso('Marque pelo menos um certificado.');
+  const btn = $('btnLoteAplicar'); btn.disabled = true;
+  $('loteProgresso').hidden = false; $('loteTexto').textContent = 'Começando…';
+  const total = ids.length; let feitos = 0;
+  const req = { aba: LOTE_PREV.aba, ids, motivo: $('loteMotivo').value.trim() };
+  const passo = () => chamar('ADM_loteNomesAplicar', req, false).then(r => {
+    feitos += r.feitos;
+    $('loteBarra').style.width = Math.min(100, Math.round(feitos / total * 100)) + '%';
+    $('loteTexto').textContent = Math.min(feitos, total) + ' de ' + total + '. ' + r.mensagem;
+    if (r.restantes && r.feitos) return passo();
+    carregarGeral('Atualizando…');
+  });
+  passo().catch(e => { $('loteTexto').textContent = msgErro(e); }).finally(() => { btn.disabled = false; });
+});
+
+/* --- formação inteira (em lotes) --- */
+$('intAba').addEventListener('change', () => { $('intNomeAba').textContent = $('intAba').value; });
+$('btnInteira').addEventListener('click', () => {
+  const req = { aba: $('intAba').value, motivo: $('intMotivo').value.trim(), confirmacao: $('intConfirma').value.trim() };
+  if (req.confirmacao !== req.aba) return aviso('Digite exatamente o nome da aba para confirmar.');
+  const btn = $('btnInteira'); btn.disabled = true;
+  $('intProgresso').hidden = false;
+  let feitos = 0;
+  const passo = () => chamar('ADM_reemitirFormacao', req, false).then(r => {
+    feitos += r.feitos;
+    const total = feitos + r.restantes;
+    $('intBarra').style.width = (total ? Math.round(feitos / total * 100) : 100) + '%';
+    $('intTexto').textContent = feitos + ' de ' + total + ' substituídos. ' + r.mensagem;
+    if (r.restantes && r.feitos) return passo();
+    $('intConfirma').value = ''; carregarGeral('Atualizando…');
+  });
+  $('intTexto').textContent = 'Começando…';
+  passo().catch(e => { $('intTexto').textContent = msgErro(e); }).finally(() => { btn.disabled = false; });
+});
+
+/* ================= 4. PEDIDOS ================= */
+function carregarPedidos(){
+  alerta('pedStatus', '');
+  return chamar('ADM_pedidos', $('pedSituacao').value, 'Carregando os pedidos…').then(lista => { PEDIDOS = lista; desenharPedidos(); })
+    .catch(e => alerta('pedStatus', msgErro(e), 'error'));
+}
+$('pedSituacao').addEventListener('change', carregarPedidos);
+function desenharPedidos(){
+  const SIT = { ABERTO: ['Aberto', 'pill-waiting'], RESOLVIDO: ['Resolvido', 'pill-ok'], NAO_PROCEDE: ['Não procede', 'pill-muted'] };
+  $('listaPed').innerHTML = PEDIDOS.map(p => {
+    const info = [p.id, p.formacao || p.aba, p.data, p.formadora].filter(Boolean).join(' · ');
+    return '<li><div><strong>' + esc(p.nomeLista || p.nomeCompleto || '(sem nome)') + '</strong><small>' + esc(info) + '</small>' +
+      '<div class="motivo"><b>' + esc(TIPOS_PEDIDO[p.tipo] || p.tipo) + ':</b> ' + esc(p.descricao) + '</div>' +
+      (p.nomeCompleto ? '<div class="detalhe">Nome informado: ' + esc(p.nomeCompleto) + (p.temCpf ? ' — com CPF (usado só na busca)' : '') + '</div>' : '') +
+      (p.idCertificado ? '<div class="detalhe">Certificado ' + esc(p.idCertificado) + '</div>' : '') +
+      (p.resposta ? '<div class="detalhe">Resposta: ' + esc(p.resposta) + '</div>' : '') +
+      '</div><div class="lado">' + pill(SIT[p.situacao] || [p.situacao, 'pill-info']) + '<div class="acoes-linha">' +
+      (p.situacao === 'ABERTO' && p.idCertificado ? '<button class="button button-ghost" type="button" data-cert="' + esc(p.idCertificado) + '">Ver certificado</button>' : '') +
+      (p.situacao === 'ABERTO' && !p.idCertificado && p.aba ? '<button class="button button-ghost" type="button" data-pend="' + esc(p.aba) + '">Ver não gerados</button>' : '') +
+      (p.situacao === 'ABERTO' ? '<button class="button button-primary" type="button" data-resp="' + esc(p.id) + '">Responder</button>' : '') +
+      '</div></div></li>';
+  }).join('');
+  $('pedVazio').hidden = PEDIDOS.length > 0;
+}
+$('listaPed').addEventListener('click', ev => {
+  const c = ev.target.closest('[data-cert]'), pe = ev.target.closest('[data-pend]'), r = ev.target.closest('[data-resp]');
+  if (c){ irPara('emitidos'); $('emitTermo').value = c.dataset.cert; buscarEmitidos(c.dataset.cert); }
+  if (pe){ $('pendAba').value = pe.dataset.pend; PEND = null; irPara('pendentes'); }
+  if (r) abrirResposta(PEDIDOS.find(p => p.id === r.dataset.resp));
+});
+function abrirResposta(p){
+  if (!p) return;
+  alvoResp = p;
+  $('respPedido').innerHTML = '<strong style="display:inline">' + esc(p.nomeLista || p.nomeCompleto) + '</strong> — ' + esc(TIPOS_PEDIDO[p.tipo] || p.tipo) +
+    '<br><small>' + esc(p.formadora) + ' · ' + esc(p.descricao) + '</small>';
+  $('respSituacao').value = 'RESOLVIDO'; $('respTexto').value = ''; $('respMsg').innerHTML = '';
+  abrir('modalResposta'); setTimeout(() => $('respTexto').focus(), 50);
+}
+$('respConfirmar').addEventListener('click', () => {
+  const btn = $('respConfirmar'); btn.disabled = true;
+  chamar('ADM_responderPedido', { id: alvoResp.id, situacao: $('respSituacao').value, resposta: $('respTexto').value.trim() }, 'Enviando…')
+    .then(res => { fechar('modalResposta'); aviso(res.mensagem); carregarPedidos(); })
+    .catch(e => erroModal('respMsg', e)).finally(() => { btn.disabled = false; });
+});
+
+/* ================= 6. ATIVIDADE (01/12/2026) ================= */
+let AT = null, atDias = 1, atBuscaT;
+const AT_PILL = { ALTERACAO: 'pill-waiting', CENTRAL: 'pill-info', CERTIFICADO: 'pill-info', ACESSO: 'pill-muted' };
+const RLE_FN = 'ADM_relatorioEscola';
+const RLE_ARG = d => d;
+/* ================= RELATÓRIO DA ESCOLA (01/12/2026) =================
+ * Mesmo relatório da Central (Área da Escola). RLE_FN = função do servidor.
+ * RLE_ARG(dados) acrescenta o que a área precisa (ex.: idGestor). */
+const RLE_UI = (function () {
+  let dados = null, escolasCarregadas = false;
+  const e = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const g = id => document.getElementById(id);
+  const h = n => (n == null || n === '') ? '–' : String(Math.round(Number(n) * 100) / 100).replace('.', ',') + ' h';
+  const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+  function msg(t, tipo){ const m = g('rleMsg'); m.hidden = !t; m.textContent = t || ''; m.className = 'alert' + (tipo ? ' is-' + tipo : ''); }
+  function abrir(){
+    if (escolasCarregadas) return;
+    chamar(RLE_FN, RLE_ARG({}), 'Carregando as escolas…').then(r => {
+      escolasCarregadas = true;
+      g('rleEscola').innerHTML = '<option value="">Escolha a escola…</option>' + (r.escolas || []).map(x => '<option value="' + e(x.idEscola) + '">' + e(x.nome) + '</option>').join('');
+    }).catch(err => msg(err && err.message || String(err), 'error'));
+  }
+  function gerar(){
+    const id = g('rleEscola').value;
+    if (!id) { msg('Escolha a escola.', 'error'); return; }
+    msg('');
+    chamar(RLE_FN, RLE_ARG({ idEscola: id }), 'Gerando o relatório (pode levar alguns segundos)…').then(r => { dados = r; desenhar(); })
+      .catch(err => msg(err && err.message || String(err), 'error'));
+  }
+  function tabelaE2(r){
+    const lista = r.pessoas.filter(p => p.etapa2.naLista), enc = r.encontros || [];
+    if (!lista.length) return '<p class="rle-vazio">A lista da Etapa II desta escola está vazia ou não chegou à SEMEC. Sem lista, não há certificado da Etapa II.</p>';
+    return '<div class="rle-wrap"><table class="rle-tab"><thead><tr><th>Nome</th>' +
+      enc.map(x => '<th class="c" title="' + e(x.tema) + '">E' + x.n + (x.data ? '<br><small>' + e(x.data) + '</small>' : '') + '</th>').join('') +
+      '<th class="c">Lista</th><th class="c">Certificado</th></tr></thead><tbody>' +
+      lista.map(p => {
+        const c = p.etapa2.certificado, av = (p.avisos || []).filter(a => /Etapa II/.test(a));
+        return '<tr' + (!c || av.length ? ' class="rle-al"' : '') + '><td>' + e(p.nome) + av.map(a => '<span class="rle-av">' + e(a) + '</span>').join('') + '</td>' +
+          enc.map((x, i) => '<td class="c">' + (p.etapa2.marcas[i] ? '<span class="rle-sim">✓</span>' : '<span class="rle-nao">–</span>') + '</td>').join('') +
+          '<td class="c">' + h(p.etapa2.horasLista) + '</td><td class="c">' + (c ? e(c.ch) + (c.percentual ? '<br><small>' + e(c.percentual) + '</small>' : '') : '<b>não saiu</b>') + '</td></tr>';
+      }).join('') + '</tbody></table></div><p class="rle-leg">' + enc.map(x => 'E' + x.n + ': ' + e(x.tema || 'encontro')).join(' · ') + '</p>';
+  }
+  function tabelaPessoas(r, termo, soAv, impressao){
+    const lista = r.pessoas.filter(p => (!termo || termo.split(' ').every(t => norm(p.nome).includes(t))) && (!soAv || (p.avisos || []).length));
+    if (!lista.length) return '<p class="rle-vazio">Ninguém com esse filtro.</p>';
+    return '<div class="rle-wrap"><table class="rle-tab"><thead><tr><th>Nome</th><th class="c">Etapa I</th><th class="c">Etapa II</th><th class="c">Etapa III</th><th>Programas e outros</th><th class="c">Total</th></tr></thead><tbody>' +
+      lista.map(p => {
+        const c = p.etapa2.certificado, outros = [].concat(p.programas || [], p.formador || []).map(x => x.nome + ' (' + x.ch + ')');
+        return '<tr' + ((p.avisos || []).length ? ' class="rle-al"' : '') + '><td>' + e(p.nome) + (p.avisos || []).map(a => '<span class="rle-av">' + e(a) + '</span>').join('') + '</td>' +
+          '<td class="c">' + (p.etapa1 ? e(p.etapa1) : '–') + '</td><td class="c">' + (c ? e(c.ch) + (c.percentual ? ' <small>(' + e(c.percentual) + ')</small>' : '') :
+            (!impressao && p.srv ? '<button class="button button-ghost rle-incluir" type="button" data-incluir="' + e(p.srv) + '" data-nome="' + e(p.nome) + '">Incluir</button>' : '–')) + '</td>' +
+          '<td class="c">' + (p.etapa3.qtd ? p.etapa3.qtd + ' <small>(' + h(p.etapa3.horas) + ')</small>' : '–') + '</td><td>' + (outros.length ? outros.map(e).join('<br>') : '–') + '</td><td class="c">' + p.total + '</td></tr>';
+      }).join('') + '</tbody></table></div><p class="rle-leg">' + lista.length + ' pessoa(s).</p>';
+  }
+  function cards(s){
+    const c = (n, t) => '<div class="rle-card"><b>' + e(n) + '</b><span>' + e(t) + '</span></div>';
+    return c(s.pessoas, 'pessoas') + c(s.comCertificado, 'com certificado') + c(s.semCertificado, 'sem certificado em 2026') +
+      c(s.etapa2Lista, 'na lista da Etapa II') + c(s.etapa2Emitidos, 'certificados da Etapa II') + c(s.etapa2Integral, 'Etapa II com 100%') + c(s.etapa1, 'com Etapa I');
+  }
+  function desenhar(){
+    const r = dados; if (!r) return;
+    g('rleRel').hidden = false; g('rleRel').style.display = 'grid'; g('rleImprimir').hidden = false;
+    g('rleNome').textContent = r.escola.nome;
+    g('rleQuando').textContent = 'Gerado em ' + r.geradoEm + ' com os dados da SEMEC nesse momento.';
+    g('rleCards').innerHTML = cards(r.resumo);
+    g('rleE2').innerHTML = tabelaE2(r);
+    g('rlePessoas').innerHTML = tabelaPessoas(r, norm(g('rleBusca').value).trim(), g('rleSoAv').checked);
+  }
+  function imprimir(){
+    const r = dados; if (!r) return;
+    const css = 'body{font-family:Arial,sans-serif;color:#1f2d3d;margin:0;padding:20px}h1{font-size:18px;color:#092e5e;margin:0 0 4px}h2{font-size:15px;color:#092e5e;margin:18px 0 6px}' +
+      '.rle-cards{display:flex;flex-wrap:wrap;gap:8px}.rle-card{border:1px solid #ccd8e5;border-radius:8px;padding:6px 10px}.rle-card b{display:block;font-size:16px}.rle-card span{font-size:11px}' +
+      '.rle-tab{width:100%;border-collapse:collapse;font-size:10px}.rle-tab th,.rle-tab td{border:1px solid #ccd8e5;padding:4px 5px;text-align:left;vertical-align:top}.rle-tab th{background:#eef4fb}.c{text-align:center!important}' +
+      'tr.rle-al td{background:#fff8e6}.rle-av{display:block;color:#8a5a00;font-size:9px;font-weight:bold}.rle-leg{font-size:10px;color:#5b6b80}.rle-vazio{font-size:11px}' +
+      'p.dest{border:1px solid #c9dcf2;background:#edf5ff;padding:8px;border-radius:6px;font-size:11px}@page{size:A4 landscape;margin:10mm}tr{break-inside:avoid}';
+    const w = window.open('', '_blank');
+    if (!w) { msg('O navegador bloqueou a janela. Permita pop-ups e tente de novo.', 'error'); return; }
+    w.document.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório — ' + e(r.escola.nome) + '</title><style>' + css + '</style></head><body>' +
+      '<p class="rle-leg">Portal SEMEC · Secretaria Municipal de Educação de Tangará da Serra</p><h1>Certificados 2026 — ' + e(r.escola.nome) + '</h1>' +
+      '<p class="rle-leg">Gerado em ' + e(r.geradoEm) + '. Sem CPF.</p><div class="rle-cards">' + cards(r.resumo) + '</div>' +
+      '<h2>Etapa II — lista da escola × certificado</h2>' + tabelaE2(r) + '<h2>Todos os certificados de 2026, por pessoa</h2>' + tabelaPessoas(r, '', false, true) +
+      '<h2>Como pedir correção</h2><p class="dest"><b>Quem pede a correção é a coordenação da escola, e não cada servidor.</b> Conforme a Instrução Normativa nº 005/2026 (Art. 8º e Art. 10, parágrafo único), o registro da frequência da formação no centro é responsabilidade da coordenação, e esse registro é a base da certificação. O pedido é feito pela Central de Certificados (Corrigir / Pedidos de correção).</p>' +
+      '<script>window.onload=function(){window.print()}<\/script></body></html>');
+    w.document.close();
+  }
+  g('rlePessoas').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-incluir]'); if (!b || !dados) return;
+    INC_UI.abrir({ ref: 'ID:' + b.dataset.incluir, nome: b.dataset.nome, idSrv: b.dataset.incluir }, dados.escola.nome, () => gerar());
+  });
+  g('rleIncluirOutra').addEventListener('click', () => INC_UI.abrir(null, dados ? dados.escola.nome : '', () => { if (dados) gerar(); }));
+  g('rleGerar').addEventListener('click', gerar);
+  g('rleImprimir').addEventListener('click', imprimir);
+  g('rleBusca').addEventListener('input', desenhar);
+  g('rleSoAv').addEventListener('change', desenhar);
+  return { abrir: abrir };
+})();
+
+/* ================= ETAPA II: INCLUIR SEM PEDIDO (03/12/2026) =================
+ * Pedido de Roselaine: gerar a Etapa II de quem participou e não estava na lista,
+ * mesmo sem pedido de correção. Usa o mesmo caminho da ficha (ADM_aprovarGerar, modo INCLUIR). */
+const INC_UI = (function () {
+  let escolas = null, depois = null;
+  function pres(){
+    const e = (escolas || []).find(x => x.chave === $('incEscola').value);
+    $('incEncontros').innerHTML = e ? blocoPresencas({ titulo: '3) Encontros em que a pessoa esteve', total: 10,
+      itens: e.itens.map(x => Object.assign({}, x, { marcado: false })),
+      nota: 'Marque os encontros. A carga horária, o percentual e o "Participou / Não participou" do verso saem desta marcação.' }, null, 'inc')
+      : '<p class="aviso-verso">Escolha a escola para ver os encontros.</p>';
+    if (e) totalPresencas('inc');
+  }
+  function abrirModal(pessoa, nomeEscola, aoTerminar){
+    depois = aoTerminar || null;
+    $('incMsg').innerHTML = ''; $('incResultado').hidden = true; $('incAcoes').hidden = false; $('incTermo').value = '';
+    $('incEscolhas').innerHTML = pessoa ? escolha({ ref: pessoa.ref, nome: pessoa.nome, idSrv: pessoa.idSrv, escolas: 'atua na escola pelo cadastro' }, true).replace(/name="pessoaBase"/g, 'name="pessoaInc"')
+      : '<li class="vazio">Busque a pessoa pelo nome ou pelo CPF.</li>';
+    $('incEncontros').innerHTML = '';
+    abrir('modalIncluir');
+    chamar('ADM_incluirEtapa2Opcoes', { nomeEscola: nomeEscola || '' }, 'Lendo as escolas da Etapa II…').then(r => {
+      escolas = r.escolas;
+      $('incEscola').innerHTML = '<option value="">Escolha a escola</option>' + r.escolas.map(x => '<option value="' + esc(x.chave) + '"' + (x.chave === r.sugerida ? ' selected' : '') + '>' +
+        esc(x.nome) + ' (' + x.n + ' na lista)</option>').join('');
+      pres();
+      if (!pessoa) setTimeout(() => $('incTermo').focus(), 50);
+    }).catch(e => erroModal('incMsg', e));
+  }
+  $('incEscola').addEventListener('change', pres);
+  $('incEncontros').addEventListener('change', ev => { if (ev.target.matches('#incPres [data-pres]')) totalPresencas('inc'); });
+  $('incFormBusca').addEventListener('submit', ev => {
+    ev.preventDefault();
+    chamar('ADM_buscarBase', { termo: $('incTermo').value.trim() }, 'Buscando na Base…').then(lista => {
+      $('incEscolhas').innerHTML = lista.length ? lista.map(c => escolha(c, lista.length === 1)).join('').replace(/name="pessoaBase"/g, 'name="pessoaInc"')
+        : '<li class="vazio">Ninguém encontrado. Tente outro sobrenome ou o CPF.</li>';
+    }).catch(e => erroModal('incMsg', e));
+  });
+  $('incGerar').addEventListener('click', () => {
+    $('incMsg').innerHTML = '';
+    const r = document.querySelector('input[name="pessoaInc"]:checked');
+    if (!r) return erroModal('incMsg', 'Escolha a pessoa (ou busque na Base).');
+    if (!$('incEscola').value) return erroModal('incMsg', 'Escolha a escola.');
+    if (!$('incPres') || totalPresencas('inc') <= 0) return erroModal('incMsg', 'Marque pelo menos um encontro.');
+    const btn = $('incGerar'); btn.disabled = true;
+    chamar('ADM_aprovarGerar', { modo: 'INCLUIR', aba: 'CERT_ETAPA_2', ref: r.value, escola: $('incEscola').value, marcas: marcasDaFicha('inc'),
+      motivo: $('incMotivo').value.trim() }, 'Incluindo e gerando o certificado…').then(res => {
+      const box = $('incResultado');
+      box.className = 'fc-resultado' + (res.ok ? '' : ' erro');
+      box.innerHTML = '<strong>' + (res.ok ? '✓ ' : '! ') + esc(res.mensagem) + '</strong><div class="acoes-linha" style="justify-content:flex-start">' +
+        (res.idCertificado ? '<button class="button button-ghost" type="button" data-incpdf="' + esc(res.idCertificado) + '">Abrir o PDF</button>' : '') +
+        '<button class="button button-ghost" type="button" data-incoutra="1">Incluir outra pessoa</button>' +
+        '<button class="button button-primary" type="button" data-fechar="modalIncluir">Fechar</button></div>';
+      box.hidden = false; $('incAcoes').hidden = true;
+      if (res.ok && depois) depois();
+    }).catch(e => erroModal('incMsg', e)).finally(() => { btn.disabled = false; });
+  });
+  $('incResultado').addEventListener('click', ev => {
+    const a = ev.target.closest('[data-incpdf]'), o = ev.target.closest('[data-incoutra]');
+    if (a) abrirPdf(a.dataset.incpdf);
+    if (o) { const ch = $('incEscola').value; abrirModal(null, '', depois); setTimeout(() => { if (ch) { $('incEscola').value = ch; pres(); } }, 0); }
+  });
+  return { abrir: abrirModal };
+})();
+
+function carregarAtividade(){
+  alerta('atStatus', '');
+  return chamar('ADM_atividade', { dias: atDias, sistema: $('atSistema').value, busca: $('atBusca').value.trim() }, 'Lendo os registros…').then(r => {
+    AT = r;
+    $('atContas').textContent = r.resumo.contas; $('atEntradas').textContent = r.resumo.entradas;
+    $('atAcoes').textContent = r.resumo.acoes; $('atAlteracoes').textContent = r.resumo.alteracoes;
+    const atual = $('atSistema').value;
+    $('atSistema').innerHTML = '<option value="">Todos</option>' + r.sistemas.map(s => '<option value="' + esc(s.id) + '">' + esc(s.nome) + '</option>').join('');
+    if (r.sistemas.some(s => s.id === atual)) $('atSistema').value = atual;
+    $('atContasLinhas').innerHTML = r.contas.map(c => '<tr data-atconta="' + esc(c.conta) + '"><td><b>' + esc(c.unidade || c.conta.split('@')[0]) + '</b><small>' + esc(c.conta) + '</small></td>' +
+      '<td>' + esc(c.ultima) + '</td><td>' + c.entradas + '</td><td>' + c.acoes + '</td><td>' + esc(c.sistemas) + '</td><td>' + esc(c.pessoas || '—') + '</td></tr>').join('');
+    $('atLista').innerHTML = r.itens.map(x => '<li><div><strong>' + esc(x.acao) + '</strong>' +
+      '<small>' + esc([x.data, x.sistema, x.unidade || x.conta, x.pessoa].filter(Boolean).join(' · ')) + '</small>' +
+      (x.detalhe ? '<div class="detalhe">' + esc(x.detalhe) + '</div>' : '') + '</div>' +
+      '<div class="lado">' + pill([x.resultado && !/^(OK|SUCESSO)$/i.test(x.resultado) ? x.resultado : (x.tipo === 'ALTERACAO' ? 'Alteração' : 'Consulta'),
+        x.resultado && /NEGADO|ERRO|FALHA/i.test(x.resultado) ? 'pill-danger' : (AT_PILL[x.tipo] || 'pill-muted')]) + '</div></li>').join('');
+    $('atVazio').hidden = r.itens.length > 0;
+    const avisos = (r.avisos || []).join(' ');
+    alerta('atStatus', (r.cortado ? 'Mostrando as ' + r.itens.length + ' ações mais recentes. Use o filtro para ver as outras. ' : '') +
+      (avisos ? 'Não deu para ler: ' + avisos : '') + ' Atualizado às ' + r.agora.slice(-5) + '.', avisos ? 'warning' : '');
+  }).catch(e => alerta('atStatus', msgErro(e), 'error'));
+}
+document.querySelectorAll('[data-atdias]').forEach(b => b.addEventListener('click', () => {
+  atDias = Number(b.dataset.atdias);
+  document.querySelectorAll('[data-atdias]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  carregarAtividade();
+}));
+$('atSistema').addEventListener('change', () => carregarAtividade());
+$('atBusca').addEventListener('input', () => { clearTimeout(atBuscaT); atBuscaT = setTimeout(carregarAtividade, 600); });
+$('atAtualizar').addEventListener('click', () => carregarAtividade());
+$('atContasLinhas').addEventListener('click', ev => {
+  const tr = ev.target.closest('[data-atconta]'); if (!tr) return;
+  $('atBusca').value = tr.dataset.atconta; carregarAtividade();
+});
+
+/* ================= 5. EQUIPES ================= */
+function carregarEquipes(){
+  alerta('eqStatus', '');
+  return chamar('ADM_equipes', undefined, 'Carregando as equipes…').then(r => {
+    EQUIPES = r;
+    const un = $('eqUnidade').value, fu = $('eqFuncao').value;
+    $('eqUnidade').innerHTML = '<option value="">Todas</option>' + r.unidades.map(u => '<option value="' + esc(u.id) + '">' + esc(u.nome) + '</option>').join('');
+    $('eqFuncao').innerHTML = '<option value="">Todas</option>' + r.funcoes.map(f => '<option value="' + esc(f.id) + '">' + esc(f.nome) + '</option>').join('');
+    $('eqUnidade').value = un; $('eqFuncao').value = fu;
+    $('gFuncao').innerHTML = r.funcoes.map(f => '<option value="' + esc(f.id) + '">' + esc(f.nome) + '</option>').join('');
+    $('gUnidade').innerHTML = r.unidades.map(u => '<option value="' + esc(u.id) + '">' + esc(u.nome) + '</option>').join('');
+    desenharEquipes();
+  }).catch(e => alerta('eqStatus', msgErro(e), 'error'));
+}
+['eqBusca', 'eqUnidade', 'eqFuncao', 'eqSituacao'].forEach(id => $(id).addEventListener(id === 'eqBusca' ? 'input' : 'change', () => desenharEquipes()));
+function desenharEquipes(){
+  if (!EQUIPES) return;
+  const t = semAcento($('eqBusca').value.trim()), un = $('eqUnidade').value, fu = $('eqFuncao').value, si = $('eqSituacao').value;
+  const lista = EQUIPES.pessoas.filter(p => (!un || p.idEscola === un) && (!fu || p.funcao === fu) &&
+    (!si || (si === 'ATIVO') === p.ativo) && (!t || semAcento([p.nome, p.telefone, p.email, p.unidade].join(' ')).includes(t)));
+  $('listaEq').innerHTML = lista.map(p => {
+    const zap = p.telefone ? '<a href="https://wa.me/55' + esc(p.telefone.replace(/\D/g, '')) + '" target="_blank" rel="noopener">' + esc(p.telefone) + '</a>' : '';
+    const mail = p.email ? '<a href="mailto:' + esc(p.email) + '">' + esc(p.email) + '</a>' : '';
+    return '<li><div><strong>' + esc(p.nome) + '</strong><small>' + esc(p.funcaoNome) + ' · ' + esc(p.unidade) + ' · ' + esc(p.id) + '</small>' +
+      ((zap || mail) ? '<div class="motivo">' + [zap, mail].filter(Boolean).join(' · ') + '</div>' : '<div class="detalhe">Sem contato cadastrado</div>') +
+      (p.obs ? '<div class="detalhe">' + esc(p.obs) + '</div>' : '') +
+      (!p.ativo && p.fim ? '<div class="detalhe">Desativado(a) em ' + esc(p.fim) + '</div>' : '') +
+      '</div><div class="lado">' + pill(p.ativo ? ['Ativo', 'pill-ok'] : ['Desativado', 'pill-muted']) + '<div class="acoes-linha">' +
+      '<button class="button button-ghost" type="button" data-geditar="' + esc(p.id) + '">Editar</button>' +
+      (p.ativo ? '<button class="button button-ghost" type="button" data-gdesativar="' + esc(p.id) + '">Desativar</button>'
+               : '<button class="button button-ghost" type="button" data-greativar="' + esc(p.id) + '">Reativar</button>') +
+      '</div></div></li>';
+  }).join('');
+  $('eqVazio').hidden = lista.length > 0;
+  alerta('eqStatus', lista.length + ' pessoa(s) nesta seleção.', '');
+}
+function abrirGestor(p){
+  alvoGestor = p || null;
+  $('gTitulo').textContent = p ? 'Editar ' + p.nome : 'Adicionar pessoa';
+  $('gNome').value = p ? p.nome : '';
+  $('gFuncao').value = p ? p.funcao : 'FORMADOR';
+  $('gUnidade').value = p ? p.idEscola : (EQUIPES.unidades[0] || {}).id || '';
+  $('gTelefone').value = p ? p.telefone : '';
+  $('gEmail').value = p ? p.email : '';
+  $('gObs').value = p ? p.obs : '';
+  $('gMsg').innerHTML = '';
+  abrir('modalGestor'); setTimeout(() => $('gNome').focus(), 50);
+}
+$('btnNovoGestor').addEventListener('click', () => { if (EQUIPES) abrirGestor(null); });
+$('gTelefone').addEventListener('input', ev => {
+  const d = ev.target.value.replace(/\D/g, '').slice(0, 11);
+  ev.target.value = d.length < 3 ? d : '(' + d.slice(0, 2) + ') ' + (d.length > 10 ? d.slice(2, 7) + '-' + d.slice(7) : d.slice(2, 6) + (d.length > 6 ? '-' + d.slice(6) : ''));
+});
+$('gSalvar').addEventListener('click', () => {
+  const btn = $('gSalvar'); btn.disabled = true;
+  chamar('ADM_salvarGestor', { id: alvoGestor ? alvoGestor.id : '', nome: $('gNome').value, funcao: $('gFuncao').value,
+    idEscola: $('gUnidade').value, telefone: $('gTelefone').value, email: $('gEmail').value, obs: $('gObs').value }, 'Salvando…')
+    .then(r => { fechar('modalGestor'); aviso(r.mensagem); return carregarEquipes(); })
+    .catch(e => erroModal('gMsg', e)).finally(() => { btn.disabled = false; });
+});
+$('listaEq').addEventListener('click', ev => {
+  const ed = ev.target.closest('[data-geditar]'), de = ev.target.closest('[data-gdesativar]'), re = ev.target.closest('[data-greativar]');
+  if (ed) abrirGestor(EQUIPES.pessoas.find(p => p.id === ed.dataset.geditar));
+  const alvo = de || re; if (!alvo) return;
+  const id = alvo.dataset.gdesativar || alvo.dataset.greativar;
+  const p = EQUIPES.pessoas.find(x => x.id === id);
+  chamar(de ? 'ADM_desativarGestor' : 'ADM_reativarGestor', { id }, de ? 'Desativando…' : 'Reativando…')
+    .then(r => { aviso(r.mensagem); return carregarEquipes(); })
+    .catch(e => aviso(msgErro(e)));
+});
+
+/* ================= INÍCIO =================
+   Entrada igual às outras áreas (sem a conta do Chrome):
+   1) "Mandar o código" → chega no e-mail da administração do Portal
+   2) digitar o código  3) "Quem está usando?" (equipe da SEMEC).
+   O aparelho fica lembrado por 30 dias. */
+const CHAVE_SESSAO = 'adm-sessao';
+function lerLocal(){ try { return JSON.parse(localStorage.getItem(CHAVE_SESSAO) || 'null'); } catch (e) { return null; } }
+function gravarLocal(v){ try { if (v) localStorage.setItem(CHAVE_SESSAO, JSON.stringify(v)); else localStorage.removeItem(CHAVE_SESSAO); } catch (e) { /* segue sem lembrar */ } }
+function sairLocal(){ SESSAO = null; gravarLocal(null); }
+
+function casca(fig, kicker, titulo, corpo){
+  return '<div class="auth-shell"><section class="auth-intro"><span class="auth-brand"><img src="' + PORTAL + 'assets/marca/brasao-tangara.webp" alt="Brasão de Tangará da Serra">' +
+    '<span><strong>Prefeitura Municipal de Tangará da Serra</strong><small>SEMEC — Secretaria Municipal de Educação</small></span></span>' +
+    '<p class="auth-kicker">Portal SEMEC</p><h2>Área do Administrador</h2></section>' +
+    '<section class="auth-card" aria-labelledby="entrada-titulo"><img class="auth-mascot" src="' + PORTAL + 'assets/mascote/tangara-' + fig + '.webp" alt="">' +
+    '<p class="auth-kicker">' + esc(kicker) + '</p><h1 id="entrada-titulo">' + titulo + '</h1>' + corpo + '</section></div>' +
+    '<footer class="site-footer af-rodape-entrada"><span>Portal SEMEC — Secretaria Municipal de Educação de Tangará da Serra</span><nav aria-label="Rodapé">' +
+    '<a href="https://formacaocontinuada-hue.github.io/central-certificados-semec/politica-privacidade.html">Política de Privacidade</a>' +
+    '<a href="https://formacaocontinuada-hue.github.io/central-certificados-semec/acessibilidade.html">Acessibilidade</a></nav></footer>';
+}
+function telaEntrada(html){
+  document.body.classList.add('auth-page');
+  $('conteudo').className = 'auth-main';
+  $('area').hidden = true; $('estado').hidden = true;
+  const e = $('entrada'); e.hidden = false; e.innerHTML = html;
+  document.querySelectorAll('.content > .site-footer').forEach(f => { f.hidden = true; });
+}
+function sairDaEntrada(){
+  document.body.classList.remove('auth-page');
+  $('conteudo').className = 'main';
+  $('entrada').hidden = true; $('entrada').innerHTML = '';
+  document.querySelectorAll('.content > .site-footer').forEach(f => { f.hidden = false; });
+}
+function mostrarEntrada(){
+  if (!API){
+    telaEntrada(casca('manutencao', 'Em preparação', 'Esta área está sendo ligada',
+      '<p>As telas da administração já estão aqui. Falta só ligar ao Apps Script (os dados).</p>' +
+      '<p>Enquanto isso, dá para ver como vão ficar as próximas funções.</p>' +
+      '<a class="auth-submit" href="previa.html" style="display:block;text-align:center;text-decoration:none">Ver a prévia</a>' +
+      '<p class="af-entrada-rodape"><a class="af-link" href="' + PORTAL + 'index.html">‹ Página inicial do Portal</a></p>'));
+    return;
+  }
+  telaEntrada(casca('login', 'Bem-vinda!', 'Entrar na Área do Administrador',
+    '<p>Vamos mandar um <b>código de 6 números</b> para o <b>e-mail institucional da administração do Portal</b>.</p>' +
+    '<button class="auth-submit" type="button" id="enPedir">Mandar o código</button>' +
+    '<p class="af-entrada-rodape"><a class="af-link" href="' + PORTAL + 'index.html">‹ Página inicial do Portal</a></p>'));
+  $('enPedir').addEventListener('click', pedirCodigo);
+}
+function pedirCodigo(){
+  carregando(true, 'Mandando o código…');
+  porta({ acao: 'entrada.pedirCodigo' }).then(r => {
+    telaEntrada(casca('comunicado', 'Administração', 'Digite o código',
+      '<p>Mandei um <b>código de 6 números</b> para:<br><b>' + esc(r.email) + '</b></p>' +
+      '<label class="field af-codigo-campo"><span>Código</span><input id="enCodigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></label>' +
+      '<button class="auth-submit" type="button" id="enConferir">Entrar</button>' +
+      '<p class="af-quando">Não chegou? Olhe também a caixa de spam. <button class="af-link" type="button" id="enDeNovo">Mandar de novo</button></p>' +
+      '<p class="af-entrada-rodape"><button class="af-link" type="button" id="enVoltar">‹ Voltar</button></p>'));
+    $('enConferir').addEventListener('click', conferirCodigo);
+    $('enCodigo').addEventListener('keydown', ev => { if (ev.key === 'Enter') conferirCodigo(); });
+    $('enDeNovo').addEventListener('click', () => porta({ acao: 'entrada.pedirCodigo' }).then(() => aviso('Mandei um código novo. O anterior também continua valendo.')).catch(e => aviso(msgErro(e))));
+    $('enVoltar').addEventListener('click', mostrarEntrada);
+    setTimeout(() => $('enCodigo').focus(), 50);
+  }).catch(e => aviso(msgErro(e))).finally(() => carregando(false));
+}
+function conferirCodigo(){
+  const codigo = $('enCodigo').value.replace(/\D/g, '');
+  if (codigo.length !== 6) return aviso('O código tem 6 números.');
+  carregando(true, 'Conferindo…');
+  porta({ acao: 'entrada.conferir', codigo: codigo }).then(r => {
+    SESSAO = { token: r.token, ate: r.ate, conta: r.conta, quem: null };
+    gravarLocal(SESSAO);
+    escolherQuem(r.equipe);
+  }).catch(e => aviso(msgErro(e))).finally(() => carregando(false));
+}
+function escolherQuem(equipe){
+  const lista = equipe || [];
+  telaEntrada(casca('boas-vindas', 'Administração', 'Quem está usando?',
+    '<p>Toque no seu nome. Este aparelho vai lembrar de você.</p>' +
+    '<div class="af-nomes">' + (lista.length ? lista.map(p => '<button type="button" data-quem="' + esc(p.id) + '"><span class="af-ini">' +
+      esc(p.nome.split(/\s+/).filter(w => w.length > 2).slice(0, 2).map(w => w[0]).join('').toUpperCase()) + '</span>' + esc(p.nome) + '</button>').join('')
+      : '<p>Ninguém da equipe da SEMEC está ativo na lista. Inclua a pessoa em Equipes.</p>') + '</div>' +
+    '<p class="af-entrada-rodape"><button class="af-link" type="button" id="enSair">Sair deste aparelho</button></p>'));
+  $('entrada').querySelectorAll('[data-quem]').forEach(b => b.addEventListener('click', () => {
+    carregando(true, 'Entrando…');
+    porta({ acao: 'entrada.quem', token: SESSAO.token, idPessoa: b.dataset.quem }).then(p => {
+      SESSAO.quem = p; gravarLocal(SESSAO); abrirArea();
+    }).catch(e => aviso(msgErro(e))).finally(() => carregando(false));
+  }));
+  $('enSair').addEventListener('click', sairDoAparelho);
+}
+function sairDoAparelho(){
+  const t = SESSAO && SESSAO.token;
+  sairLocal();
+  if (t && API) porta({ acao: 'entrada.sair', token: t }).catch(() => {});
+  mostrarEntrada();
+}
+$('btnSair').addEventListener('click', sairDoAparelho);
+$('btnTrocarPessoa').addEventListener('click', () => {
+  if (!SESSAO) return mostrarEntrada();
+  SESSAO.quem = null; gravarLocal(SESSAO);
+  carregando(true, 'Abrindo…');
+  porta({ acao: 'entrada.equipe', token: SESSAO.token }).then(r => escolherQuem(r.equipe)).catch(e => aviso(msgErro(e))).finally(() => carregando(false));
+});
+$('estadoBotao').addEventListener('click', sairDoAparelho);
+
+function abrirArea(){
+  sairDaEntrada();
+  chamar('ADM_inicio', undefined, 'Abrindo a Área do Administrador…').then(r => {
+    INI = r;
+    $('usuarioPerfil').textContent = SESSAO.quem ? SESSAO.quem.nome : 'Administração';
+    $('usuarioConta').textContent = SESSAO.conta || ''; $('usuario').hidden = false;
+    const opcoes = r.formacoes.map(f => '<option value="' + esc(f.aba) + '">' + esc(f.nome) + '</option>').join('');
+    $('pendAba').innerHTML = opcoes; $('intAba').innerHTML = opcoes; $('loteAba').innerHTML = opcoes; $('intNomeAba').textContent = $('intAba').value;
+    desenharAtalhos(r.links || {});
+    $('area').hidden = false;
+    irPara(TELA_INICIAL || 'caixa');
+    ajustarDestino();
+  }).catch(e => estado('tangara-erro', 'Não foi possível abrir a Área do Administrador', msgErro(e), true));
+}
+
+SESSAO = lerLocal();
+if (SESSAO && !(SESSAO.ate > Date.now())) sairLocal();
+if (!API || !SESSAO) mostrarEntrada();
+else if (!SESSAO.quem) { carregando(true, 'Abrindo…'); porta({ acao: 'entrada.equipe', token: SESSAO.token }).then(r => escolherQuem(r.equipe)).catch(e => { aviso(msgErro(e)); mostrarEntrada(); }).finally(() => carregando(false)); }
+else abrirArea();
+</script>
 </body>
 </html>

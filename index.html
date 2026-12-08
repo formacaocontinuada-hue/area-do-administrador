@@ -541,6 +541,8 @@
               <label class="field"><span>Nome (pelo menos duas palavras) ou código do certificado</span><input id="emitTermo" type="search" maxlength="80" placeholder="Ex.: Maria da Silva ou CERT000123"></label>
               <div class="acoes"><button class="button button-primary" type="submit">Buscar</button></div>
             </form>
+            <p class="lgpd">A unidade abaixo é a que consta no registro do certificado, não necessariamente a escola onde a pessoa atua hoje.</p>
+            <div class="acoes" id="emitAtuacaoAtual" hidden><button class="button button-ghost" id="emitVerQuadro" type="button">Conferir atuação atual no Quadro</button></div>
             <p class="alert" id="emitStatus" hidden></p>
             <ul class="lista" id="listaEmit"></ul>
             <div class="empty" id="emitVazio" hidden><strong>Nenhum certificado</strong><span>Confira a escrita ou tente outro sobrenome.</span></div>
@@ -1820,9 +1822,14 @@ function buscarEmitidos(termo){
     .catch(e => { EMIT = []; desenharEmit(); alerta('emitStatus', msgErro(e), 'error'); });
 }
 function desenharEmit(){
+  const nomes = [...new Set(EMIT.map(c => String(c.nome || '').trim()).filter(Boolean))];
+  const umNome = nomes.length === 1 && nomes[0].split(/\s+/).filter(x => x.length >= 2).length >= 2;
+  $('emitAtuacaoAtual').hidden = !umNome;
+  $('emitVerQuadro').dataset.nome = umNome ? nomes[0] : '';
   $('listaEmit').innerHTML = EMIT.map(c => {
-    const info = [c.id, c.abaNome || c.etapa, c.escola, c.ch, c.data ? 'emitido em ' + c.data : ''].filter(Boolean).join(' · ');
+    const info = [c.id, nomeFormacaoNaTela(c.aba, c.abaNome || c.etapa), c.ch, c.data ? 'emitido em ' + c.data : ''].filter(Boolean).join(' · ');
     return '<li><div><strong>' + esc(c.nome) + '</strong><small>' + esc(c.formacao) + '</small><small>' + esc(info) + '</small>' +
+      (c.escola ? '<small>Unidade no registro: ' + esc(c.escola) + '</small>' : '') +
       (c.pedido ? '<div class="nota-pedido"><b>Pedido de ' + esc(c.pedido.formadora) + '</b> (' + esc(TIPOS_PEDIDO[c.pedido.tipo] || c.pedido.tipo) + '): ' + esc(c.pedido.descricao) + '</div>' : '') +
       (c.status === 'ATIVO' && !c.podeReemitir ? '<div class="detalhe">Sem a aba de origem no registro: reemissão só pelo gerador.</div>' : '') +
       '</div><div class="lado">' + pill(PILL_CERT[c.status] || [c.status, 'pill-info']) + '<div class="acoes-linha">' +
@@ -1832,6 +1839,13 @@ function desenharEmit(){
   }).join('');
   $('emitVazio').hidden = EMIT.length > 0 || !$('emitTermo').value;
 }
+$('emitVerQuadro').addEventListener('click', () => {
+  const nome = $('emitVerQuadro').dataset.nome;
+  if (!nome) return;
+  irPara('quadroadmin');
+  $('qadTermo').value = nome;
+  $('qadBusca').requestSubmit();
+});
 $('listaEmit').addEventListener('click', ev => {
   const p = ev.target.closest('[data-pdf]'), r = ev.target.closest('[data-re]');
   if (p) abrirPdf(p.dataset.pdf);
